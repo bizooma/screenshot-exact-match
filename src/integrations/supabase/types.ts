@@ -187,9 +187,11 @@ export type Database = {
           hidden: boolean
           id: string
           layout: string
+          narration: NonNullable<Json>
           organization_id: string
           position: number
           presentation_id: string
+          signoff: NonNullable<Json>
           subtitle: string
           summary: string
           thumbnail_asset_id: string | null
@@ -205,9 +207,11 @@ export type Database = {
           hidden?: boolean
           id: string
           layout?: string
+          narration?: NonNullable<Json>
           organization_id: string
           position: number
           presentation_id: string
+          signoff?: NonNullable<Json>
           subtitle?: string
           summary?: string
           thumbnail_asset_id?: string | null
@@ -222,9 +226,11 @@ export type Database = {
           hidden?: boolean
           id?: string
           layout?: string
+          narration?: NonNullable<Json>
           organization_id?: string
           position?: number
           presentation_id?: string
+          signoff?: NonNullable<Json>
           subtitle?: string
           summary?: string
           thumbnail_asset_id?: string | null

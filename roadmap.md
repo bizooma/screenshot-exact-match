@@ -25,3 +25,7 @@
 - [ ] Phase 6 advanced AI and execution.
 - [x] Add confirmed support@bizooma.com public contact.
 - [x] Resolve private mobile overflow found in final verification.
+
+## Optional narration (done)
+- Per-chapter optional narration audio, captions, private script, transcript, timed reveal/highlight cues, viewer playback controls, and production readiness (content, visuals, interactive, narration, captions).
+- Pending: BridgeTRUST 2027 professional narration files (to be uploaded after visual finalization).

@@ -4,8 +4,11 @@ import remarkGfm from "remark-gfm";
 import { ResponsiveContainer, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { ArrowUpRight, Image as ImageIcon, Video as VideoIcon, TrendingUp, Info, Target, CheckCircle2, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cueState } from "@/lib/presenterhq/readiness";
 import { safeUrl, approvedVideo, brandingSchema, contrastRatio, type Branding, type Chapter, type ContentBlock } from "@/lib/presenterhq/studio-schema";
 export const MediaContext = createContext<Record<string,string>>({});
+export type SyncState={active:boolean;time:number;cues:{time:number;blockId:string;action:"reveal"|"highlight"}[]};
+export const NarrationSyncContext = createContext<SyncState>({active:false,time:0,cues:[]});
 function str(config: Record<string, unknown>, key: string) { const value = config[key]; return typeof value === "string" ? value : ""; }
 function list(config: Record<string,unknown>, key = "items"): Record<string,unknown>[] { const value=config[key]; return Array.isArray(value) ? value.filter((x): x is Record<string,unknown> => x !== null && typeof x === "object" && !Array.isArray(x)) : []; }
 export function RichContent({text}:{text:string}) { return <div className="presentation-prose"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml urlTransform={value => safeUrl(value) ? value : ""} components={{ a: ({children,href}) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> }}>{text}</ReactMarkdown></div>; }
@@ -54,10 +57,10 @@ export function presentationStyle(brand:Branding): CSSProperties {
   return styles as CSSProperties;
 }
 export function ChapterCanvas({chapter,branding,selectedBlock,onSelect,showHidden=false,blockTools,wrapBlock}:{chapter:Chapter;branding:Branding;selectedBlock?:string;onSelect?:(id:string)=>void;showHidden?:boolean;blockTools?:(block:ContentBlock,index:number)=>ReactNode;wrapBlock?:(node:ReactNode,block:ContentBlock,index:number)=>ReactNode}) {
-  const brand={...branding,...chapter.branding};const media=useContext(MediaContext);const heroImage=chapter.layout==="hero"?chapter.blocks.find(b=>b.type==="image"):undefined;const background=chapter.backgroundAssetId ? media[chapter.backgroundAssetId] : heroImage?media[str(heroImage.config,"assetId")]:undefined;
+  const brand={...branding,...chapter.branding};const media=useContext(MediaContext);const sync=useContext(NarrationSyncContext);const heroImage=chapter.layout==="hero"?chapter.blocks.find(b=>b.type==="image"):undefined;const background=chapter.backgroundAssetId ? media[chapter.backgroundAssetId] : heroImage?media[str(heroImage.config,"assetId")]:undefined;
   return <article className={`presentation-surface chapter-canvas layout-${chapter.layout}`} data-theme={brand.theme??"light"} style={presentationStyle(brand)}>
     {background&&<img className="chapter-background" src={background} alt=""/>}
     <div className="chapter-inner"><header className="chapter-heading"><span className="chapter-kicker">{chapter.summary}</span><h1>{chapter.title}</h1>{chapter.subtitle&&<p>{chapter.subtitle}</p>}</header>
-    <div className={`chapter-blocks ${["dashboard","split","comparison"].includes(chapter.layout)?"chapter-block-grid":""}`}>{chapter.blocks.filter(b=>showHidden||!b.hidden).map((block,i)=>{const node=<div key={block.id} className={`canvas-block ${onSelect?"editable-block":""} ${block.hidden?"is-hidden":""}`} data-selected={selectedBlock===block.id} data-column={block.column ?? "auto"} onClick={onSelect?()=>onSelect(block.id):undefined} onKeyDown={onSelect?(e)=>{if(e.key==="Enter")onSelect(block.id);}:undefined} role={onSelect?"group":undefined} tabIndex={onSelect?0:undefined} aria-label={onSelect?`Select ${block.type.replace("_"," ")} block`:undefined}><BlockView block={block}/>{blockTools?.(block,i)}</div>;return wrapBlock?wrapBlock(node,block,i):node;})}</div></div>
+    <div className={`chapter-blocks ${["dashboard","split","comparison"].includes(chapter.layout)?"chapter-block-grid":""}`}>{chapter.blocks.filter(b=>showHidden||!b.hidden).map((block,i)=>{const node=<div key={block.id} className={`canvas-block ${onSelect?"editable-block":""} ${block.hidden?"is-hidden":""}`} data-selected={selectedBlock===block.id} data-column={block.column ?? "auto"} data-sync={cueState(sync.cues,block.id,sync.time,sync.active)} onClick={onSelect?()=>onSelect(block.id):undefined} onKeyDown={onSelect?(e)=>{if(e.key==="Enter")onSelect(block.id);}:undefined} role={onSelect?"group":undefined} tabIndex={onSelect?0:undefined} aria-label={onSelect?`Select ${block.type.replace("_"," ")} block`:undefined}><BlockView block={block}/>{blockTools?.(block,i)}</div>;return wrapBlock?wrapBlock(node,block,i):node;})}</div></div>
   </article>;
 }

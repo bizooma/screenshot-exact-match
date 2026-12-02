@@ -48,15 +48,23 @@ export const blockSchema = z.object({
   if (!result.success) for (const issue of result.error.issues) ctx.addIssue({ code: "custom", message: issue.message, path: ["config", ...issue.path] });
 });
 export type ContentBlock = z.infer<typeof blockSchema>;
-export const chapterSchema = z.object({ id: z.string().uuid(), title: z.string().trim().min(1).max(200), subtitle: z.string().max(500).default(""), summary: z.string().max(2000).default(""), layout: z.enum(chapterLayouts).default("editorial"), hidden: z.boolean().default(false), branding: brandingSchema.default({}), backgroundAssetId: asset, thumbnailAssetId: asset, blocks: z.array(blockSchema).max(100) });
+export const cueActions = ["reveal", "highlight"] as const;
+export const narrationCueSchema = z.object({ id: z.string().uuid(), time: z.number().finite().min(0).max(36000), blockId: z.string().uuid(), action: z.enum(cueActions) });
+export type NarrationCue = z.infer<typeof narrationCueSchema>;
+export const narrationSchema = z.object({ audioAssetId: asset, captionsAssetId: asset, script: z.string().max(50000).default(""), transcript: z.string().max(50000).default(""), syncEnabled: z.boolean().default(false), cues: z.array(narrationCueSchema).max(200).default([]) });
+export type Narration = z.infer<typeof narrationSchema>;
+export const signoffSchema = z.object({ content: z.boolean().default(false), visuals: z.boolean().default(false), interactive: z.boolean().default(false) });
+export type Signoff = z.infer<typeof signoffSchema>;
+export const emptyNarration = (): Narration => ({ script: "", transcript: "", syncEnabled: false, cues: [] });
+export const chapterSchema = z.object({ id: z.string().uuid(), title: z.string().trim().min(1).max(200), subtitle: z.string().max(500).default(""), summary: z.string().max(2000).default(""), layout: z.enum(chapterLayouts).default("editorial"), hidden: z.boolean().default(false), branding: brandingSchema.default({}), backgroundAssetId: asset, thumbnailAssetId: asset, blocks: z.array(blockSchema).max(100), narration: narrationSchema.default(emptyNarration), signoff: signoffSchema.default({ content: false, visuals: false, interactive: false }) });
 export type Chapter = z.infer<typeof chapterSchema>;
 export const documentSchema = z.object({ title: z.string().trim().min(1).max(200), subtitle: z.string().max(500).default(""), description: z.string().max(5000).default(""), coverAssetId: asset, branding: brandingSchema.default({}), chapters: z.array(chapterSchema).max(100) }).superRefine((doc, ctx) => {
   const ids = doc.chapters.flatMap(c => [c.id, ...c.blocks.map(b => b.id)]);
   if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "Every chapter and block needs a unique identifier." });
 });
 export type PresentationDocument = z.infer<typeof documentSchema>;
-export function newChapter(title = "Untitled chapter"): Chapter { return { id: crypto.randomUUID(), title, subtitle: "", summary: "", layout: "editorial", hidden: false, branding: {}, blocks: [] }; }
-export function cloneChapter(c: Chapter): Chapter { return { ...structuredClone(c), id: crypto.randomUUID(), title: `${c.title} (copy)`, blocks: c.blocks.map(b => ({ ...structuredClone(b), id: crypto.randomUUID() })) }; }
+export function newChapter(title = "Untitled chapter"): Chapter { return { id: crypto.randomUUID(), title, subtitle: "", summary: "", layout: "editorial", hidden: false, branding: {}, blocks: [], narration: emptyNarration(), signoff: { content: false, visuals: false, interactive: false } }; }
+export function cloneChapter(c: Chapter): Chapter { return { ...structuredClone(c), id: crypto.randomUUID(), title: `${c.title} (copy)`, ...(()=>{ const ids=new Map(c.blocks.map(b=>[b.id,crypto.randomUUID()])); return { blocks: c.blocks.map(b => ({ ...structuredClone(b), id: ids.get(b.id) ?? crypto.randomUUID() })), narration: { ...structuredClone(c.narration), cues: c.narration.cues.flatMap(q => { const blockId=ids.get(q.blockId); return blockId ? [{ ...q, id: crypto.randomUUID(), blockId }] : []; }) } }; })() }; }
 export function moveItem<T>(items: T[], from: number, to: number): T[] { if (from < 0 || to < 0 || from >= items.length || to >= items.length) return items; const copy = [...items]; const [item] = copy.splice(from, 1); if (item === undefined) return items; copy.splice(to, 0, item); return copy; }
 export function contrastRatio(a: string, b: string) { const lum = (s: string) => { const v = [1,3,5].map(i => parseInt(s.slice(i,i+2),16)/255).map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4); return (v[0] ?? 0)*.2126+(v[1] ?? 0)*.7152+(v[2] ?? 0)*.0722; }; const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
 export function collectAssetIds(value:unknown):string[] { const ids=new Set<string>(); const visit=(v:unknown)=>{ if(Array.isArray(v)){v.forEach(visit);return;} if(v&&typeof v==="object") for(const [key,item] of Object.entries(v)){ if(/AssetId$|^assetId$/.test(key)&&typeof item==="string"&&z.string().uuid().safeParse(item).success) ids.add(item); else visit(item); } }; visit(value);return [...ids]; }
