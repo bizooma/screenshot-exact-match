@@ -29,3 +29,13 @@
 ## Optional narration (done)
 - Per-chapter optional narration audio, captions, private script, transcript, timed reveal/highlight cues, viewer playback controls, and production readiness (content, visuals, interactive, narration, captions).
 - Pending: BridgeTRUST 2027 professional narration files (to be uploaded after visual finalization).
+
+## Phase 3 — import, interactive content and engagement
+- [ ] 1–2 Six interactive block types and safe calculator engine with presets.
+- [ ] 3–5 Portable JSON import/export, durable media placeholders, production notes.
+- [ ] 6 Interactive diagrams, roadmaps and tabs.
+- [ ] 7–8 Initiative decisions/approvals and viewer feedback.
+- [ ] 9 Engagement analytics (Insights) with approved custom shared rate limiter for import, feedback and analytics.
+- [ ] 10 Real-audio narration playback verification.
+- [ ] 11 Enhanced production readiness.
+- [ ] 12–13 Security/regression testing and nine Phase 3 documentation files.
