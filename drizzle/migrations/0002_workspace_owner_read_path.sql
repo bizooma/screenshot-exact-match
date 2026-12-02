@@ -1,0 +1,1 @@
+ALTER POLICY workspace_read ON public.workspaces USING(organization_id IN(SELECT public.my_managed_organizations()) OR id IN(SELECT workspace_id FROM public.workspace_members WHERE user_id=(SELECT auth.uid())));

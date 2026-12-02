@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## PresenterHQ architecture
+- Public marketing lives in SSR content routes; signed-in application pages use the client-only `_authenticated` layout because sessions are browser-owned.
+- Query loaders call authenticated server functions for tenant data; database RLS and composite foreign keys are the authorization and tenant-integrity boundary.
+- Roles live separately from profiles and are assigned only by constrained database invitation/bootstrap functions, preventing profile-based privilege escalation.
+- Use the shared marketing and application modules with centralized CSS semantic tokens; the public illustrative demo must never contain private customer strategy.
+- Foundation presentations are private metadata-only drafts; chapter editing, publishing and immutable revisions belong to the next phase.
+- Private media uses organization-prefixed paths in a restricted storage bucket with short-lived signed viewing URLs.

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796244961780,
+      "tag": "0000_presenterhq_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796245020083,
+      "tag": "0001_index_tenant_relationships",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796245432730,
+      "tag": "0002_workspace_owner_read_path",
+      "breakpoints": true
+    }
+  ]
+}

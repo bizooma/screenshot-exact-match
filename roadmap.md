@@ -1,0 +1,13 @@
+# PresenterHQ roadmap
+- [x] Review specification and record phased implementation plan.
+- [ ] Phase 1 public website and product demonstration.
+- [ ] Phase 1 authentication and profiles (profile storage confirmed).
+- [ ] Phase 1 tenant-isolated organizations, roles and workspaces.
+- [ ] Phase 1 real-data dashboard and private presentation management.
+- [ ] Phase 1 private media and branding.
+- [ ] Phase 1 invitation management and security verification.
+- [ ] Phase 2 Studio, player and immutable publication.
+- [ ] Phase 3 Voice, calculators, collaboration and Insights.
+- [ ] Phase 4 private BridgeTRUST flagship.
+- [ ] Phase 5 subscriptions and commercialization.
+- [ ] Phase 6 advanced AI and execution.
