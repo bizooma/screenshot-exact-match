@@ -25,6 +25,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UseCasesRouteImport } from './routes/use-cases'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedInviteRouteImport } from './routes/_authenticated/invite'
+import { Route as AuthenticatedPresentationInviteRouteImport } from './routes/_authenticated/presentation-invite'
+import { Route as PPresentationIdRouteImport } from './routes/p.$presentationId'
 import { Route as UseCasesSlugRouteImport } from './routes/use-cases.$slug'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authenticated/app.dashboard'
@@ -33,6 +35,9 @@ import { Route as AuthenticatedAppPresentationsRouteImport } from './routes/_aut
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppTeamRouteImport } from './routes/_authenticated/app.team'
 import { Route as AuthenticatedAppWorkspacesRouteImport } from './routes/_authenticated/app.workspaces'
+import { Route as AuthenticatedPreviewPresentationIdRouteImport } from './routes/_authenticated/preview.$presentationId'
+import { Route as AuthenticatedStudioPresentationIdRouteImport } from './routes/_authenticated/studio.$presentationId'
+import { Route as AuthenticatedViewPresentationIdRouteImport } from './routes/_authenticated/view.$presentationId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -113,6 +118,17 @@ const AuthenticatedInviteRoute = AuthenticatedInviteRouteImport.update({
   path: '/invite',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPresentationInviteRoute =
+  AuthenticatedPresentationInviteRouteImport.update({
+    id: '/presentation-invite',
+    path: '/presentation-invite',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const PPresentationIdRoute = PPresentationIdRouteImport.update({
+  id: '/p/$presentationId',
+  path: '/p/$presentationId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UseCasesSlugRoute = UseCasesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -157,6 +173,24 @@ const AuthenticatedAppWorkspacesRoute =
     path: '/workspaces',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedPreviewPresentationIdRoute =
+  AuthenticatedPreviewPresentationIdRouteImport.update({
+    id: '/preview/$presentationId',
+    path: '/preview/$presentationId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStudioPresentationIdRoute =
+  AuthenticatedStudioPresentationIdRouteImport.update({
+    id: '/studio/$presentationId',
+    path: '/studio/$presentationId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedViewPresentationIdRoute =
+  AuthenticatedViewPresentationIdRouteImport.update({
+    id: '/view/$presentationId',
+    path: '/view/$presentationId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -174,6 +208,8 @@ export interface FileRoutesByFullPath {
   '/use-cases': typeof UseCasesRouteWithChildren
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/invite': typeof AuthenticatedInviteRoute
+  '/presentation-invite': typeof AuthenticatedPresentationInviteRoute
+  '/p/$presentationId': typeof PPresentationIdRoute
   '/use-cases/$slug': typeof UseCasesSlugRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
   '/app/media': typeof AuthenticatedAppMediaRoute
@@ -181,6 +217,9 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/team': typeof AuthenticatedAppTeamRoute
   '/app/workspaces': typeof AuthenticatedAppWorkspacesRoute
+  '/preview/$presentationId': typeof AuthenticatedPreviewPresentationIdRoute
+  '/studio/$presentationId': typeof AuthenticatedStudioPresentationIdRoute
+  '/view/$presentationId': typeof AuthenticatedViewPresentationIdRoute
   '/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
@@ -198,6 +237,8 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/use-cases': typeof UseCasesRouteWithChildren
   '/invite': typeof AuthenticatedInviteRoute
+  '/presentation-invite': typeof AuthenticatedPresentationInviteRoute
+  '/p/$presentationId': typeof PPresentationIdRoute
   '/use-cases/$slug': typeof UseCasesSlugRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
   '/app/media': typeof AuthenticatedAppMediaRoute
@@ -205,6 +246,9 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/team': typeof AuthenticatedAppTeamRoute
   '/app/workspaces': typeof AuthenticatedAppWorkspacesRoute
+  '/preview/$presentationId': typeof AuthenticatedPreviewPresentationIdRoute
+  '/studio/$presentationId': typeof AuthenticatedStudioPresentationIdRoute
+  '/view/$presentationId': typeof AuthenticatedViewPresentationIdRoute
   '/app': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesById {
@@ -225,6 +269,8 @@ export interface FileRoutesById {
   '/use-cases': typeof UseCasesRouteWithChildren
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/invite': typeof AuthenticatedInviteRoute
+  '/_authenticated/presentation-invite': typeof AuthenticatedPresentationInviteRoute
+  '/p/$presentationId': typeof PPresentationIdRoute
   '/use-cases/$slug': typeof UseCasesSlugRoute
   '/_authenticated/app/dashboard': typeof AuthenticatedAppDashboardRoute
   '/_authenticated/app/media': typeof AuthenticatedAppMediaRoute
@@ -232,6 +278,9 @@ export interface FileRoutesById {
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/team': typeof AuthenticatedAppTeamRoute
   '/_authenticated/app/workspaces': typeof AuthenticatedAppWorkspacesRoute
+  '/_authenticated/preview/$presentationId': typeof AuthenticatedPreviewPresentationIdRoute
+  '/_authenticated/studio/$presentationId': typeof AuthenticatedStudioPresentationIdRoute
+  '/_authenticated/view/$presentationId': typeof AuthenticatedViewPresentationIdRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRouteTypes {
@@ -252,6 +301,8 @@ export interface FileRouteTypes {
     | '/use-cases'
     | '/app'
     | '/invite'
+    | '/presentation-invite'
+    | '/p/$presentationId'
     | '/use-cases/$slug'
     | '/app/dashboard'
     | '/app/media'
@@ -259,6 +310,9 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/team'
     | '/app/workspaces'
+    | '/preview/$presentationId'
+    | '/studio/$presentationId'
+    | '/view/$presentationId'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -276,6 +330,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/use-cases'
     | '/invite'
+    | '/presentation-invite'
+    | '/p/$presentationId'
     | '/use-cases/$slug'
     | '/app/dashboard'
     | '/app/media'
@@ -283,6 +339,9 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/team'
     | '/app/workspaces'
+    | '/preview/$presentationId'
+    | '/studio/$presentationId'
+    | '/view/$presentationId'
     | '/app'
   id:
     | '__root__'
@@ -302,6 +361,8 @@ export interface FileRouteTypes {
     | '/use-cases'
     | '/_authenticated/app'
     | '/_authenticated/invite'
+    | '/_authenticated/presentation-invite'
+    | '/p/$presentationId'
     | '/use-cases/$slug'
     | '/_authenticated/app/dashboard'
     | '/_authenticated/app/media'
@@ -309,6 +370,9 @@ export interface FileRouteTypes {
     | '/_authenticated/app/settings'
     | '/_authenticated/app/team'
     | '/_authenticated/app/workspaces'
+    | '/_authenticated/preview/$presentationId'
+    | '/_authenticated/studio/$presentationId'
+    | '/_authenticated/view/$presentationId'
     | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
 }
@@ -327,6 +391,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   UseCasesRoute: typeof UseCasesRouteWithChildren
+  PPresentationIdRoute: typeof PPresentationIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -443,6 +508,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInviteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/presentation-invite': {
+      id: '/_authenticated/presentation-invite'
+      path: '/presentation-invite'
+      fullPath: '/presentation-invite'
+      preLoaderRoute: typeof AuthenticatedPresentationInviteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/p/$presentationId': {
+      id: '/p/$presentationId'
+      path: '/p/$presentationId'
+      fullPath: '/p/$presentationId'
+      preLoaderRoute: typeof PPresentationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/use-cases/$slug': {
       id: '/use-cases/$slug'
       path: '/$slug'
@@ -499,6 +578,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppWorkspacesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/preview/$presentationId': {
+      id: '/_authenticated/preview/$presentationId'
+      path: '/preview/$presentationId'
+      fullPath: '/preview/$presentationId'
+      preLoaderRoute: typeof AuthenticatedPreviewPresentationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/studio/$presentationId': {
+      id: '/_authenticated/studio/$presentationId'
+      path: '/studio/$presentationId'
+      fullPath: '/studio/$presentationId'
+      preLoaderRoute: typeof AuthenticatedStudioPresentationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/view/$presentationId': {
+      id: '/_authenticated/view/$presentationId'
+      path: '/view/$presentationId'
+      fullPath: '/view/$presentationId'
+      preLoaderRoute: typeof AuthenticatedViewPresentationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -528,11 +628,21 @@ const AuthenticatedAppRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
   AuthenticatedInviteRoute: typeof AuthenticatedInviteRoute
+  AuthenticatedPresentationInviteRoute: typeof AuthenticatedPresentationInviteRoute
+  AuthenticatedPreviewPresentationIdRoute: typeof AuthenticatedPreviewPresentationIdRoute
+  AuthenticatedStudioPresentationIdRoute: typeof AuthenticatedStudioPresentationIdRoute
+  AuthenticatedViewPresentationIdRoute: typeof AuthenticatedViewPresentationIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
   AuthenticatedInviteRoute: AuthenticatedInviteRoute,
+  AuthenticatedPresentationInviteRoute: AuthenticatedPresentationInviteRoute,
+  AuthenticatedPreviewPresentationIdRoute:
+    AuthenticatedPreviewPresentationIdRoute,
+  AuthenticatedStudioPresentationIdRoute:
+    AuthenticatedStudioPresentationIdRoute,
+  AuthenticatedViewPresentationIdRoute: AuthenticatedViewPresentationIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -565,6 +675,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   UseCasesRoute: UseCasesRouteWithChildren,
+  PPresentationIdRoute: PPresentationIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

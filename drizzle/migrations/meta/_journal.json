@@ -22,6 +22,27 @@
       "when": 1796245432730,
       "tag": "0002_workspace_owner_read_path",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796246799969,
+      "tag": "0003_presentation_studio_revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796247009821,
+      "tag": "0004_studio_validation_and_asset_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796247722534,
+      "tag": "0005_record_publishing_user",
+      "breakpoints": true
     }
   ]
 }

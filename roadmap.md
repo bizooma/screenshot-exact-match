@@ -10,8 +10,15 @@
 - [ ] Live confirmation/recovery email click-through verification — awaiting a real test inbox.
 - [ ] Commercial launch hardening: rate limits, full mutation auditing, pagination, expanded branding and accessibility audit.
 
+## Phase 2 — presentation creation and viewing
+- [ ] Extend draft, chapter, revision, template and viewer-access storage without replacing Phase 1.
+- [ ] Shared validated content-block registry, renderer and visual editors.
+- [ ] Three-panel Studio, ordering, autosave/conflicts, branding and preview.
+- [ ] Immutable publication, revision history, public/private player and viewer invitations.
+- [ ] Enhanced presentation management, three starter templates and shared public demo.
+- [ ] Functional, direct-access security, Phase 1 regression and desktop/mobile verification; completion report.
+
 ## Later phases (intentionally outside the initial foundation)
-- [ ] Phase 2 Studio, shared player and immutable publication.
 - [ ] Phase 3 Voice, calculators, collaboration and Insights.
 - [ ] Phase 4 private BridgeTRUST flagship using the shared platform.
 - [ ] Phase 5 subscriptions and commercialization.

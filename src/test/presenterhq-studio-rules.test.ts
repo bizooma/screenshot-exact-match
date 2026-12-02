@@ -1,0 +1,17 @@
+import { describe,expect,it } from "vitest";
+import { blockTypes, documentSchema, blockSchema, newChapter, cloneChapter, moveItem, safeUrl, approvedVideo, collectAssetIds } from "@/lib/presenterhq/studio-schema";
+import { createBlock } from "@/lib/presenterhq/block-registry";
+import { templateDocument } from "@/lib/presenterhq/templates";
+describe("Phase 2 content rules",()=>{
+  it.each(blockTypes)("validates the functional %s default",type=>{expect(blockSchema.safeParse(createBlock(type)).success).toBe(true);});
+  it("rejects unsafe CTA destinations",()=>{const b=createBlock("cta");b.config["url"]="javascript:alert(1)";expect(blockSchema.safeParse(b).success).toBe(false);expect(safeUrl("data:text/html,private")).toBe(false);expect(safeUrl("https://presenterhq.com")).toBe(true);});
+  it("accepts only the approved external video providers",()=>{expect(approvedVideo("https://player.vimeo.com/video/123456")).toBe(true);expect(approvedVideo("https://youtube.com.evil.test/watch?v=abc")).toBe(false);const b=createBlock("video");b.config["url"]="https://unapproved.test/video";expect(blockSchema.safeParse(b).success).toBe(false);});
+  it("rejects excessively nested layouts",()=>{const b=createBlock("columns");b.config["items"]=[createBlock("columns"),createBlock("columns")];expect(blockSchema.safeParse(b).success).toBe(false);});
+  it("keeps stable block identifiers during ordering",()=>{const a=createBlock("heading"),b=createBlock("rich_text");expect(moveItem([a,b],0,1).map(x=>x.id)).toEqual([b.id,a.id]);});
+  it("duplicates chapters with independent stable identifiers",()=>{const c=newChapter("Original");c.blocks=[createBlock("kpi")];const copy=cloneChapter(c);expect(copy.id).not.toBe(c.id);expect(copy.blocks[0]?.id).not.toBe(c.blocks[0]?.id);if(!copy.blocks[0])throw new Error("Missing copy");copy.blocks[0].config["value"]="99";expect(c.blocks[0]?.config["value"]).toBe("0");});
+  it("rejects identifier reuse across the document",()=>{const c=newChapter("A");const b=createBlock("heading");c.blocks=[b,b];expect(documentSchema.safeParse({title:"Test",chapters:[c]}).success).toBe(false);});
+  it("creates Strategic Plan chapters from the requested template",()=>{const titles=["Executive vision","Market opportunity","Strategic objectives","Growth initiatives","Investment","Implementation roadmap","Closing statement"];const a=templateDocument("A","strategic_plan",titles),b=templateDocument("B","strategic_plan",titles);expect(a.chapters.map(c=>c.title)).toEqual(titles);expect(a.chapters[0]?.id).not.toBe(b.chapters[0]?.id);expect(documentSchema.safeParse(a).success).toBe(true);});
+  it("creates Business Proposal chapters from the requested template",()=>{const titles=["Introduction","Client opportunity","Proposed solution","Scope of work","Investment","Timeline","Next steps"];expect(templateDocument("Proposal","proposal",titles).chapters.map(c=>c.title)).toEqual(titles);});
+  it("creates Annual Business Review chapters from the requested template",()=>{const titles=["Executive summary","Performance overview","KPI dashboard","Achievements","Challenges","Strategic priorities","Next-year roadmap"];expect(templateDocument("Review","annual_report",titles).chapters.map(c=>c.title)).toEqual(titles);});
+  it("collects stable nested media references",()=>{const id=crypto.randomUUID();expect(collectAssetIds({chapters:[{branding:{logoAssetId:id},blocks:[{config:{items:[{assetId:id}]}}]}]})).toEqual([id]);});
+});

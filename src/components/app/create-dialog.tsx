@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
@@ -13,19 +15,26 @@ import {
 import {
   createOrganization,
   createWorkspace,
-  createPresentation,
 } from "@/lib/presenterhq/foundation.functions";
+import { createFromTemplate } from "@/lib/presenterhq/studio.functions";
+import { templatesQuery } from "@/lib/presenterhq/studio-queries";
 import { useFoundation } from "./foundation-context";
 export function CreateDialog({ kind }: { kind: "organization" | "workspace" | "presentation" }) {
   const [open, setOpen] = useState(false),
     [name, setName] = useState(""),
     [workspace, setWorkspace] = useState(""),
+    [chosenOrg,setChosenOrg]=useState(""),
+    [template,setTemplate]=useState(""),
+    [presentationType,setPresentationType]=useState<"custom"|"strategic_plan"|"marketing_plan"|"proposal"|"annual_report">("custom"),
     [busy, setBusy] = useState(false);
+  const navigate=useNavigate();
+  const {data:templates=[]}=useQuery({...templatesQuery,enabled:open&&kind==="presentation"});
   const { data, organizationId, setOrganizationId, refresh } = useFoundation();
   const orgFn = useServerFn(createOrganization),
     workspaceFn = useServerFn(createWorkspace),
-    presentationFn = useServerFn(createPresentation);
-  const spaces = data.workspaces.filter((w) => w.organization_id === organizationId);
+    presentationFn = useServerFn(createFromTemplate);
+  const targetOrg=chosenOrg||organizationId;
+  const spaces = data.workspaces.filter((w) => w.organization_id === targetOrg && (kind!=="presentation"||data.editableWorkspaceIds.includes(w.id)));
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -40,15 +49,22 @@ export function CreateDialog({ kind }: { kind: "organization" | "workspace" | "p
       } else {
         const workspaceId = workspace || spaces[0]?.id;
         if (!workspaceId) throw new Error("Create a workspace first.");
-        await presentationFn({
+        const created=await presentationFn({
           data: {
             title: name,
-            organization_id: organizationId,
-            workspace_id: workspaceId,
-            presentation_type: "custom",
+            organizationId: targetOrg,
+            workspaceId,
+            presentationType,
+            templateId:template,
           },
         });
         await refresh();
+        setOpen(false);
+        setName("");
+        setOrganizationId(targetOrg);
+        await navigate({to:"/studio/$presentationId",params:{presentationId:created.id}});
+        toast.success("Presentation created.");
+        return;
       }
       setOpen(false);
       setName("");
@@ -80,13 +96,14 @@ export function CreateDialog({ kind }: { kind: "organization" | "workspace" | "p
               {kind === "presentation" ? "Presentation title" : "Name"}
               <input
                 required
-                maxLength={120}
+                maxLength={kind==="presentation"?200:120}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
               />
             </label>
             {kind === "presentation" && (
+              <><label className="field">Organization<select value={targetOrg} onChange={e=>{setChosenOrg(e.target.value);setWorkspace("");}}>{data.organizations.map(o=><option value={o.id} key={o.id}>{o.name}</option>)}</select></label>
               <label className="field">
                 Workspace
                 <select
@@ -104,6 +121,8 @@ export function CreateDialog({ kind }: { kind: "organization" | "workspace" | "p
                   ))}
                 </select>
               </label>
+              <label className="field">Presentation type<select value={presentationType} onChange={e=>setPresentationType(e.target.value as typeof presentationType)}>{[["custom","Custom"],["strategic_plan","Strategic plan"],["marketing_plan","Marketing plan"],["proposal","Business proposal"],["annual_report","Annual business review"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+              <label className="field">Starter template<select value={template} onChange={e=>{setTemplate(e.target.value);const t=templates.find(t=>t.id===e.target.value);if(t&&["strategic_plan","proposal","annual_report"].includes(t.presentation_type))setPresentationType(t.presentation_type as typeof presentationType);}}><option value="">Blank presentation</option>{templates.map(t=><option value={t.id} key={t.id}>{t.name}</option>)}</select></label>{template&&<p className="template-note">{templates.find(t=>t.id===template)?.description}</p>}</>
             )}
             <Button
               className="mt-6 w-full"

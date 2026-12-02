@@ -178,14 +178,242 @@ export type Database = {
         }
         Relationships: []
       }
+      presentation_chapters: {
+        Row: {
+          background_asset_id: string | null
+          blocks: NonNullable<Json>
+          branding: NonNullable<Json>
+          created_at: string
+          hidden: boolean
+          id: string
+          layout: string
+          organization_id: string
+          position: number
+          presentation_id: string
+          subtitle: string
+          summary: string
+          thumbnail_asset_id: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          background_asset_id?: string | null
+          blocks?: NonNullable<Json>
+          branding?: NonNullable<Json>
+          created_at?: string
+          hidden?: boolean
+          id: string
+          layout?: string
+          organization_id: string
+          position: number
+          presentation_id: string
+          subtitle?: string
+          summary?: string
+          thumbnail_asset_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          background_asset_id?: string | null
+          blocks?: NonNullable<Json>
+          branding?: NonNullable<Json>
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          layout?: string
+          organization_id?: string
+          position?: number
+          presentation_id?: string
+          subtitle?: string
+          summary?: string
+          thumbnail_asset_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_chapters_background_asset_id_fkey"
+            columns: ["background_asset_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "presentation_chapters_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "presentation_chapters_thumbnail_asset_id_fkey"
+            columns: ["thumbnail_asset_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      presentation_media_references: {
+        Row: {
+          asset_id: string
+          revision_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id: string
+          revision_id: string
+        }
+        Update: {
+          asset_id?: string
+          revision_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_media_references_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "presentation_media_references_revision_id_fkey"
+            columns: ["revision_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_revisions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      presentation_memberships: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          invited_email: string
+          organization_id: string
+          presentation_id: string
+          revoked_at: string | null
+          token_hash: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_email: string
+          organization_id: string
+          presentation_id: string
+          revoked_at?: string | null
+          token_hash: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_email?: string
+          organization_id?: string
+          presentation_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_memberships_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      presentation_revisions: {
+        Row: {
+          id: string
+          organization_id: string
+          presentation_id: string
+          published_at: string
+          published_by: string
+          revision_number: number
+          snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          organization_id: string
+          presentation_id: string
+          published_at?: string
+          published_by: string
+          revision_number: number
+          snapshot: NonNullable<Json>
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          presentation_id?: string
+          published_at?: string
+          published_by?: string
+          revision_number?: number
+          snapshot?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_revisions_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      presentation_templates: {
+        Row: {
+          content: NonNullable<Json>
+          description: string
+          id: string
+          name: string
+          presentation_type: string
+          schema_version: number
+        }
+        ComputedFields: never
+        Insert: {
+          content?: NonNullable<Json>
+          description: string
+          id: string
+          name: string
+          presentation_type: string
+          schema_version?: number
+        }
+        Update: {
+          content?: NonNullable<Json>
+          description?: string
+          id?: string
+          name?: string
+          presentation_type?: string
+          schema_version?: number
+        }
+        Relationships: []
+      }
       presentations: {
         Row: {
+          branding: NonNullable<Json>
+          cover_asset_id: string | null
           created_at: string
           description: string
+          draft_version: number
           id: string
           organization_id: string
           owner_id: string
           presentation_type: string
+          publication_visibility: string
+          published_revision_id: string | null
           status: string
           subtitle: string
           title: string
@@ -195,12 +423,17 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          branding?: NonNullable<Json>
+          cover_asset_id?: string | null
           created_at?: string
           description?: string
+          draft_version?: number
           id?: string
           organization_id: string
           owner_id: string
           presentation_type?: string
+          publication_visibility?: string
+          published_revision_id?: string | null
           status?: string
           subtitle?: string
           title: string
@@ -209,12 +442,17 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          branding?: NonNullable<Json>
+          cover_asset_id?: string | null
           created_at?: string
           description?: string
+          draft_version?: number
           id?: string
           organization_id?: string
           owner_id?: string
           presentation_type?: string
+          publication_visibility?: string
+          published_revision_id?: string | null
           status?: string
           subtitle?: string
           title?: string
@@ -223,6 +461,20 @@ export type Database = {
           workspace_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "current_revision_parent"
+            columns: ["id", "published_revision_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_revisions"
+            referencedColumns: ["presentation_id", "id"]
+          },
+          {
+            foreignKeyName: "presentations_cover_asset_id_fkey"
+            columns: ["cover_asset_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "presentations_organization_id_workspace_id_fkey"
             columns: ["organization_id", "workspace_id"]
@@ -406,6 +658,14 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { raw_token: string }; Returns: string }
+      accept_presentation_invitation: {
+        Args: { raw_token: string }
+        Returns: string
+      }
+      authorized_presentation_asset: {
+        Args: { asset: string; historical_revision?: string; target: string }
+        Returns: string
+      }
       create_invitation: {
         Args: {
           email_address: string
@@ -416,7 +676,16 @@ export type Database = {
         Returns: string
       }
       create_organization: { Args: { org_name: string }; Returns: string }
+      invite_presentation_viewer: {
+        Args: { email_address: string; target: string }
+        Returns: string
+      }
+      media_is_pinned: { Args: { asset_path: string }; Returns: boolean }
       my_creator_organizations: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      my_editable_presentations: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
@@ -429,9 +698,43 @@ export type Database = {
         Returns: string[]
       }
       my_organizations: { Args: Record<PropertyKey, never>; Returns: string[] }
+      my_viewable_presentations: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       my_workspaces: { Args: Record<PropertyKey, never>; Returns: string[] }
+      publish_presentation: {
+        Args: {
+          expected_version: number
+          target: string
+          visibility_setting: string
+        }
+        Returns: string
+      }
+      read_presentation_asset_paths: {
+        Args: { assets: string[]; historical_revision?: string; target: string }
+        Returns: Json
+      }
+      read_presentation_draft: { Args: { target: string }; Returns: Json }
+      read_published_presentation: {
+        Args: { historical_revision?: string; target: string }
+        Returns: Json
+      }
       remove_member: {
         Args: { member_id: string; org_id: string }
+        Returns: undefined
+      }
+      revoke_presentation_viewer: {
+        Args: { membership: string }
+        Returns: undefined
+      }
+      save_presentation_draft: {
+        Args: { document: Json; expected_version: number; target: string }
+        Returns: number
+      }
+      unpublish_presentation: { Args: { target: string }; Returns: undefined }
+      validate_presentation_document: {
+        Args: { doc: Json }
         Returns: undefined
       }
     }

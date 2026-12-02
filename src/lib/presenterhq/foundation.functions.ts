@@ -10,7 +10,7 @@ export const getFoundation = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = context.supabase;
-    const [orgs, roles, workspaces, presentations, media, invitations, profile] = await Promise.all(
+    const [orgs, roles, workspaces, presentations, media, invitations, profile, editable] = await Promise.all(
       [
         db.from("organizations").select("id,name,branding").order("created_at"),
         db.from("user_roles").select("user_id,organization_id,role"),
@@ -21,7 +21,7 @@ export const getFoundation = createServerFn({ method: "GET" })
         db
           .from("presentations")
           .select(
-            "id,organization_id,workspace_id,title,subtitle,description,presentation_type,status,updated_at",
+            "id,organization_id,workspace_id,title,subtitle,description,presentation_type,status,updated_at,draft_version,cover_asset_id,published_revision_id,publication_visibility,presentation_chapters(count)",
           )
           .order("updated_at", { ascending: false })
           .limit(100),
@@ -40,9 +40,10 @@ export const getFoundation = createServerFn({ method: "GET" })
           .order("created_at", { ascending: false })
           .limit(100),
         db.from("profiles").select("full_name,avatar_url").eq("id", context.userId).maybeSingle(),
+        db.rpc("my_editable_workspaces"),
       ],
     );
-    for (const result of [orgs, roles, workspaces, presentations, media, invitations, profile])
+    for (const result of [orgs, roles, workspaces, presentations, media, invitations, profile, editable])
       check(result.error);
     return {
       organizations: orgs.data ?? [],
@@ -53,6 +54,7 @@ export const getFoundation = createServerFn({ method: "GET" })
       invitations: invitations.data ?? [],
       profile: profile.data,
       userId: context.userId,
+      editableWorkspaceIds: editable.data ?? [],
     };
   });
 export const getSummary = createServerFn({ method: "GET" })

@@ -34,5 +34,6 @@ use the editor.
 - Query loaders call authenticated server functions for tenant data; database RLS and composite foreign keys are the authorization and tenant-integrity boundary.
 - Roles live separately from profiles and are assigned only by constrained database invitation/bootstrap functions, preventing profile-based privilege escalation.
 - Use the shared marketing and application modules with centralized CSS semantic tokens; the public illustrative demo must never contain private customer strategy.
-- Foundation presentations are private metadata-only drafts; chapter editing, publishing and immutable revisions belong to the next phase.
+- Draft chapters use validated versioned block configurations; Studio, preview, templates and the player share one registry and rendering engine to avoid divergent output.
+- Save drafts with an atomic version-checked database function; publication snapshots and pinned media are immutable, with public reads restricted to the explicitly public current revision.
 - Private media uses organization-prefixed paths in a restricted storage bucket with short-lived signed viewing URLs.
