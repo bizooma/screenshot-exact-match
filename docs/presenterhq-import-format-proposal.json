@@ -1,0 +1,79 @@
+{
+  "_status": "PROPOSAL — not implemented. Phase 2 has no import engine. Properties marked phase:'current' map 1:1 to the existing PresentationDocument (schemaVersion 1); properties marked phase:'proposed-phase3' have NO runtime support today and would be ignored or rejected by the current validators.",
+  "format": "presenterhq.portable",
+  "formatVersion": "1.0.0",
+  "envelope": {
+    "format": { "phase": "current", "type": "string", "const": "presenterhq.portable" },
+    "formatVersion": { "phase": "current", "type": "semver string", "note": "Importer selects a migrator by major version." },
+    "contentSchemaVersion": { "phase": "current", "type": "integer", "const": 1, "note": "Matches block schemaVersion 1." },
+    "generator": { "phase": "proposed-phase3", "type": "object", "example": { "tool": "ChatGPT", "createdAt": "2026-12-02T00:00:00Z" }, "note": "Provenance only; never trusted for authorization." },
+    "presentation": { "phase": "current", "type": "PresentationDocument with local keys", "note": "Same shape as presenterhq-presentation-schema.json except identifiers and media are local keys (below)." },
+    "media": { "phase": "proposed-phase3", "type": "array of MediaPlaceholder" },
+    "productionNotes": { "phase": "proposed-phase3", "type": "array of { target: localKey, note: string }", "note": "Stored privately; never published." }
+  },
+  "identifierRules": {
+    "phase": "proposed-phase3",
+    "rule": "Every chapter, block and cue uses a 'key' (string, ^[a-z0-9][a-z0-9_-]{0,63}$, unique in the file) instead of a uuid. The importer assigns fresh uuids and rewrites every reference (cue.blockKey → blockId). Supplied uuids are discarded, so an import can never collide with or overwrite existing records."
+  },
+  "mediaReferenceRules": {
+    "phase": "proposed-phase3",
+    "rule": "Wherever the current schema takes an *AssetId (coverAssetId, logoAssetId, backgroundAssetId, thumbnailAssetId, image.assetId, video.assetId/posterAssetId/captionsAssetId, card_grid.items[].assetId, narration.audioAssetId/captionsAssetId), the portable file uses { \"$media\": \"<mediaKey>\" }. Unresolved placeholders become null in the draft and appear as 'needs media' in Studio readiness. Storage paths and URLs to private files are never accepted."
+  },
+  "MediaPlaceholder": {
+    "key": { "phase": "proposed-phase3", "type": "string" },
+    "kind": { "phase": "proposed-phase3", "enum": ["image", "video", "audio", "captions", "document"], "note": "Matches media_assets.asset_type values used today." },
+    "description": { "phase": "proposed-phase3", "type": "string", "note": "Shown to the creator in Studio when replacing the placeholder." },
+    "altText": { "phase": "proposed-phase3", "type": "string", "note": "Copied into image.alt when the placeholder is used by an image block." },
+    "imagePrompt": { "phase": "proposed-phase3", "type": "string", "note": "Stored as private production metadata only. No AI generation is performed." },
+    "videoPrompt": { "phase": "proposed-phase3", "type": "string", "note": "Stored as private production metadata only." },
+    "fileName": { "phase": "proposed-phase3", "type": "string", "note": "Optional: lets a media bundle (zip) upload match files to placeholders automatically." }
+  },
+  "chapterExtensions": {
+    "key": { "phase": "proposed-phase3" },
+    "narration.script": { "phase": "current" },
+    "narration.transcript": { "phase": "current" },
+    "narration.syncEnabled": { "phase": "current" },
+    "narration.cues[]": { "phase": "current", "portableShape": { "key": "string", "time": "seconds 0–36000", "blockKey": "string", "action": "reveal | highlight" } },
+    "narration.audio": { "phase": "proposed-phase3", "portableShape": { "$media": "audio placeholder key" }, "note": "Optional; chapters import and publish without it." },
+    "signoff": { "phase": "current", "note": "Importer always resets to false so creators approve in Studio." }
+  },
+  "blockTypes": {
+    "current": ["heading", "rich_text", "image", "video", "quote", "callout", "kpi", "card_grid", "comparison", "timeline", "chart", "columns", "divider", "spacer", "cta"],
+    "proposed-phase3": {
+      "calculator": { "phase": "proposed-phase3", "configSketch": { "title": "string", "inputs": [{ "key": "string", "label": "string", "type": "number|currency|percent", "default": 0, "min": 0, "max": 0, "step": 1 }], "outputs": [{ "key": "string", "label": "string", "formula": "safe arithmetic expression over input keys (parsed, never eval'd)", "format": "number|currency|percent" }], "disclaimer": "string" } },
+      "diagram": { "phase": "proposed-phase3", "configSketch": { "kind": "flow|hierarchy|cycle|venn", "nodes": [{ "key": "string", "label": "string", "text": "string" }], "edges": [{ "from": "nodeKey", "to": "nodeKey", "label": "string" }] } },
+      "initiative": { "phase": "proposed-phase3", "configSketch": { "title": "string", "objective": "string", "owner": "string", "status": "planned|active|complete", "milestones": [{ "label": "string", "date": "string" }], "measures": [{ "label": "string", "target": "string" }] } },
+      "roadmap": { "phase": "proposed-phase3", "note": "Until implemented, map roadmaps to the current 'timeline' block (items: label/title/text, orientation)." }
+    },
+    "fallbackRule": "Until Phase 3 block types exist, the importer should reject unknown types in strict mode, or in lenient mode convert them to a rich_text block summarizing the content plus a private production note."
+  },
+  "importPipeline": [
+    "1. Authenticated creator uploads the .json (≤2 MB) into a workspace they can edit; optional media bundle.",
+    "2. Server function: parse envelope → select migrator by formatVersion → map local keys to fresh uuids → resolve $media placeholders.",
+    "3. Validate with the same documentSchema used by Studio (client-safe Zod) and report errors with JSON paths.",
+    "4. Upload bundled media under '<organizationId>/<uuid>/<file>' in the private bucket and register media_assets rows for the importer's organization only.",
+    "5. Create the presentation row, then call save_presentation_draft (version-checked, database-validated, rejects foreign-organization media).",
+    "6. Result is always a PRIVATE DRAFT. Publishing stays a separate, explicit Studio action.",
+    "7. Record an audit_logs entry ('presentation.imported'). Offer a dry-run mode returning a readiness report without writing."
+  ],
+  "example": {
+    "format": "presenterhq.portable",
+    "formatVersion": "1.0.0",
+    "contentSchemaVersion": 1,
+    "media": [ { "key": "harbor-hero", "kind": "image", "description": "Wide harbor photo at sunrise", "altText": "Container ship entering a harbor at sunrise", "imagePrompt": "Photorealistic wide shot of a container ship at sunrise" } ],
+    "presentation": {
+      "title": "Harborline Logistics — 2027 Growth Strategy",
+      "branding": { "theme": "dark", "primary": "#14D8B8" },
+      "chapters": [
+        { "key": "vision", "title": "Where We Are Going", "layout": "hero",
+          "blocks": [
+            { "key": "vision-heading", "type": "heading", "schemaVersion": 1, "config": { "text": "Connecting every port", "level": "h2" } },
+            { "key": "vision-image", "type": "image", "schemaVersion": 1, "config": { "assetId": { "$media": "harbor-hero" }, "alt": "Container ship entering a harbor at sunrise", "caption": "", "aspect": "wide", "fit": "cover" } }
+          ],
+          "narration": { "script": "Welcome…", "transcript": "", "syncEnabled": true, "cues": [ { "key": "cue-1", "time": 4, "blockKey": "vision-image", "action": "reveal" } ] }
+        }
+      ]
+    },
+    "productionNotes": [ { "target": "vision-image", "note": "Replace with licensed photography." } ]
+  }
+}

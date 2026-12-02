@@ -1,0 +1,510 @@
+{
+  "_documentation": "Sanitized example of the payload returned by read_published_presentation(). 'document' is the immutable snapshot stored in presentation_revisions.snapshot. Identifiers are fictional.",
+  "id": "22222222-2222-4222-8222-222222222222",
+  "revisionId": "33333333-3333-4333-8333-333333333333",
+  "revisionNumber": 3,
+  "publishedAt": "2026-12-02T22:00:00.000000+00:00",
+  "document": {
+    "title": "Harborline Logistics — 2027 Growth Strategy",
+    "subtitle": "A fictional demonstration presentation",
+    "description": "Illustrative content only. Harborline Logistics is a fictional company; all figures are invented for demonstration.",
+    "coverAssetId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "branding": {
+      "primary": "#14D8B8",
+      "font": "Inter",
+      "theme": "dark",
+      "secondary": "#65DFC0",
+      "accent": "#3B82F6",
+      "background": "#0B1E2D",
+      "text": "#F5F8FC",
+      "headingStyle": "bold",
+      "radius": 12,
+      "logoAssetId": "aaaaaaaa-0000-4000-8000-000000000002"
+    },
+    "chapters": [
+      {
+        "id": "c0000000-0000-4000-8000-000000000001",
+        "title": "Where We Are Going",
+        "subtitle": "Our vision for 2027",
+        "summary": "Chapter 1 · Vision",
+        "layout": "hero",
+        "hidden": false,
+        "branding": {},
+        "backgroundAssetId": "aaaaaaaa-0000-4000-8000-000000000003",
+        "thumbnailAssetId": null,
+        "blocks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000001",
+            "type": "heading",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "large"
+            },
+            "config": {
+              "text": "Connecting every port to every promise",
+              "level": "h2"
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000002",
+            "type": "rich_text",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "text": "Harborline will become the **most reliable regional carrier** by 2027.\n\n- Faster delivery\n- Transparent pricing\n- Greener fleet"
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000003",
+            "type": "image",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "center",
+              "fontSize": "normal"
+            },
+            "config": {
+              "assetId": "aaaaaaaa-0000-4000-8000-000000000004",
+              "alt": "Container ship entering a harbor at sunrise",
+              "caption": "Illustrative image",
+              "aspect": "wide",
+              "fit": "cover"
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000004",
+            "type": "quote",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "muted",
+              "alignment": "center",
+              "fontSize": "normal"
+            },
+            "config": {
+              "text": "Reliability is the product we really sell.",
+              "attribution": "Jordan Example",
+              "attributionTitle": "Fictional CEO"
+            }
+          }
+        ],
+        "narration": {
+          "audioAssetId": null,
+          "captionsAssetId": null,
+          "transcript": "Welcome. In the next few minutes we will walk through where Harborline is going in 2027.",
+          "syncEnabled": false,
+          "cues": []
+        }
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000000002",
+        "title": "Performance at a Glance",
+        "subtitle": "Illustrative metrics",
+        "summary": "Chapter 2 · Dashboard",
+        "layout": "dashboard",
+        "hidden": false,
+        "branding": {
+          "theme": "light",
+          "background": "#F5F8FC",
+          "text": "#101F30"
+        },
+        "backgroundAssetId": null,
+        "thumbnailAssetId": null,
+        "blocks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000005",
+            "type": "kpi",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": 0,
+            "style": {
+              "tone": "primary",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "label": "On-time delivery",
+              "value": "94%",
+              "text": "Fictional figure",
+              "change": "+3 pts",
+              "icon": "trend"
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000006",
+            "type": "callout",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": 1,
+            "style": {
+              "tone": "accent",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "title": "Key takeaway",
+              "text": "Reliability gains are **driving repeat business**.",
+              "icon": "target"
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000007",
+            "type": "chart",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": 0,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "title": "Shipments per quarter (thousands, fictional)",
+              "kind": "bar",
+              "legend": false,
+              "items": [
+                {
+                  "label": "Q1",
+                  "value": 42
+                },
+                {
+                  "label": "Q2",
+                  "value": 48
+                },
+                {
+                  "label": "Q3",
+                  "value": 53
+                },
+                {
+                  "label": "Q4",
+                  "value": 61
+                }
+              ]
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000008",
+            "type": "chart",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": 1,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "title": "Revenue mix (fictional)",
+              "kind": "donut",
+              "legend": true,
+              "items": [
+                {
+                  "label": "Freight",
+                  "value": 60
+                },
+                {
+                  "label": "Warehousing",
+                  "value": 25
+                },
+                {
+                  "label": "Services",
+                  "value": 15
+                }
+              ]
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000009",
+            "type": "card_grid",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "columns": 3,
+              "items": [
+                {
+                  "title": "Fleet renewal",
+                  "text": "Replace older vessels.",
+                  "icon": "star",
+                  "assetId": null
+                },
+                {
+                  "title": "Digital tracking",
+                  "text": "Live shipment visibility.",
+                  "icon": "check",
+                  "assetId": "aaaaaaaa-0000-4000-8000-000000000005"
+                },
+                {
+                  "title": "Partner network",
+                  "text": "Expand regional partners.",
+                  "icon": "target",
+                  "assetId": null
+                }
+              ]
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000010",
+            "type": "spacer",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "height": 32
+            }
+          }
+        ],
+        "narration": {
+          "audioAssetId": "aaaaaaaa-0000-4000-8000-000000000006",
+          "captionsAssetId": "aaaaaaaa-0000-4000-8000-000000000007",
+          "transcript": "Our on-time delivery rate reached ninety-four percent, and shipments grew every quarter.",
+          "syncEnabled": true,
+          "cues": [
+            {
+              "id": "e0000000-0000-4000-8000-000000000001",
+              "time": 2.5,
+              "blockId": "b0000000-0000-4000-8000-000000000005",
+              "action": "highlight"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000002",
+              "time": 8,
+              "blockId": "b0000000-0000-4000-8000-000000000007",
+              "action": "reveal"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000000003",
+        "title": "Choosing Our Path",
+        "subtitle": "Options compared",
+        "summary": "Chapter 3 · Comparison",
+        "layout": "comparison",
+        "hidden": false,
+        "branding": {},
+        "backgroundAssetId": null,
+        "thumbnailAssetId": null,
+        "blocks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000011",
+            "type": "comparison",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "columns": [
+                "Criteria",
+                "Stay the course",
+                "Regional expansion",
+                "Full digital shift"
+              ],
+              "rows": [
+                [
+                  "Investment",
+                  "Low",
+                  "Medium",
+                  "High"
+                ],
+                [
+                  "Time to impact",
+                  "—",
+                  "12 months",
+                  "24 months"
+                ],
+                [
+                  "Risk",
+                  "Rising",
+                  "Moderate",
+                  "Moderate"
+                ]
+              ],
+              "highlighted": 2
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000012",
+            "type": "columns",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "columns": 2,
+              "items": [
+                {
+                  "title": "Why expand",
+                  "text": "Demand in nearby ports is **growing**."
+                },
+                {
+                  "title": "What it takes",
+                  "text": "Two new hubs and partner agreements."
+                }
+              ]
+            }
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000013",
+            "type": "divider",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {}
+          },
+          {
+            "id": "b0000000-0000-4000-8000-000000000014",
+            "type": "video",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "assetId": null,
+              "url": "https://vimeo.com/76979871",
+              "posterAssetId": null,
+              "captionsAssetId": null,
+              "title": "Illustrative overview video"
+            }
+          }
+        ],
+        "narration": {
+          "audioAssetId": null,
+          "captionsAssetId": null,
+          "transcript": "",
+          "syncEnabled": false,
+          "cues": []
+        }
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000000004",
+        "title": "The Road Ahead",
+        "subtitle": "Implementation roadmap",
+        "summary": "Chapter 4 · Timeline",
+        "layout": "timeline",
+        "hidden": false,
+        "branding": {},
+        "backgroundAssetId": null,
+        "thumbnailAssetId": null,
+        "blocks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000015",
+            "type": "timeline",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "default",
+              "alignment": "left",
+              "fontSize": "normal"
+            },
+            "config": {
+              "orientation": "horizontal",
+              "items": [
+                {
+                  "label": "Q1 2027",
+                  "title": "Plan",
+                  "text": "Confirm hub locations."
+                },
+                {
+                  "label": "Q2 2027",
+                  "title": "Build",
+                  "text": "Open the first hub."
+                },
+                {
+                  "label": "Q4 2027",
+                  "title": "Scale",
+                  "text": "Second hub and partners."
+                }
+              ]
+            }
+          }
+        ],
+        "narration": {
+          "audioAssetId": null,
+          "captionsAssetId": null,
+          "transcript": "",
+          "syncEnabled": false,
+          "cues": []
+        }
+      },
+      {
+        "id": "c0000000-0000-4000-8000-000000000005",
+        "title": "Let's Build It Together",
+        "subtitle": "Next steps",
+        "summary": "Chapter 5 · Closing",
+        "layout": "closing",
+        "hidden": false,
+        "branding": {},
+        "backgroundAssetId": null,
+        "thumbnailAssetId": null,
+        "blocks": [
+          {
+            "id": "b0000000-0000-4000-8000-000000000017",
+            "type": "cta",
+            "schemaVersion": 1,
+            "hidden": false,
+            "column": null,
+            "style": {
+              "tone": "primary",
+              "alignment": "center",
+              "fontSize": "large"
+            },
+            "config": {
+              "label": "Schedule a planning session",
+              "text": "Ready to take the next step?",
+              "url": "https://example.com/contact"
+            }
+          }
+        ],
+        "narration": {
+          "audioAssetId": null,
+          "captionsAssetId": null,
+          "transcript": "",
+          "syncEnabled": false,
+          "cues": []
+        }
+      }
+    ]
+  }
+}
