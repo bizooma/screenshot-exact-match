@@ -99,6 +99,41 @@
       "when": 1796252990856,
       "tag": "0013_interactive_security_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796253871780,
+      "tag": "0014_phase3_validation_boundaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796254020275,
+      "tag": "0015_phase3_media_location_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796254056561,
+      "tag": "0016_phase3_copy_maps_and_readiness",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796254165361,
+      "tag": "0017_phase3_engagement_and_feedback_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796254833897,
+      "tag": "0018_authorize_publication_preparation",
+      "breakpoints": true
     }
   ]
 }

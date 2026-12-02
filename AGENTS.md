@@ -45,3 +45,7 @@ use the editor.
 - Portable imports use strict local-key validation, fresh IDs and an atomic database import function; private production metadata is excluded from ordinary presentation column grants.
 - Private scenario, decision and feedback writes validate current viewer access and revision/block identity in database functions; formal approval additionally requires a separately assigned approver row.
 - Engagement and import request budgets use atomic database counters, not per-worker memory; response/analytics storage is isolated from immutable content.
+
+- Portable machine-readable contracts are derived from runtime schemas with per-type media adaptation; cross-field rules remain importer/database checks so documentation cannot invent supported properties.
+- Engagement ingestion uses explicit authenticated viewer sessions, ordered event delivery and database-scoped completion checks; anonymous telemetry is disabled because caller-selected session IDs cannot enforce an abuse budget.
+- Draft copy operations send fresh identifier mappings to one atomic save function so production requirements follow copied content without mutating revision snapshots.

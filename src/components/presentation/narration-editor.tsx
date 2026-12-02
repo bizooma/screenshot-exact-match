@@ -18,6 +18,7 @@ export function NarrationEditor({ chapter, onChange, assets, organizationId, pre
   const label = (id: string) => { const i = chapter.blocks.findIndex(b => b.id === id); const b = chapter.blocks[i]; return b ? `${i + 1}. ${blockRegistry[b.type]?.name ?? b.type}` : "Removed block"; };
   return <div className="narration-editor">
     <p className="text-sm text-muted-foreground">Narration is optional. This chapter previews, publishes and plays without it — add or replace audio at any time, then republish.</p>
+    <label className="property-toggle"><input type="checkbox" checked={n.notRequired??false} onChange={e=>set({notRequired:e.target.checked})}/>Narration not required</label>
     <MediaPicker label="Narration audio" kind="audio" value={n.audioAssetId} onChange={v => set(v ? { audioAssetId: v } : { audioAssetId: null })} assets={assets} organizationId={organizationId} presentationId={presentationId} />
     <MediaPicker label="Captions (WebVTT)" kind="captions" value={n.captionsAssetId} onChange={v => set(v ? { captionsAssetId: v } : { captionsAssetId: null })} assets={assets} organizationId={organizationId} presentationId={presentationId} />
     <label className="field">Narration script <span className="text-xs text-muted-foreground">Private to creators — never published.</span><textarea rows={6} maxLength={50000} value={n.script} onChange={e => set({ script: e.target.value })} placeholder="What the narrator will say in this chapter" /></label>

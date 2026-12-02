@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { InteractiveBlock, InteractiveMediaContext, InteractionContext } from "./interactive-blocks";
 import { cueState } from "@/lib/presenterhq/readiness";
 import { safeUrl, approvedVideo, brandingSchema, contrastRatio, type Branding, type Chapter, type ContentBlock } from "@/lib/presenterhq/studio-schema";
+export const ProductionPlaceholderContext=createContext<Record<string,string>>({});
 export const MediaContext = createContext<Record<string,string>>({});
 export type SyncState={active:boolean;time:number;cues:{time:number;blockId:string;action:"reveal"|"highlight"}[]};
 export const NarrationSyncContext = createContext<SyncState>({active:false,time:0,cues:[]});
@@ -27,6 +28,7 @@ export function BlockView({block}:{block:ContentBlock}) {
   const c=block.config;
   const media=useContext(MediaContext);
   const interactions=useContext(InteractionContext);
+  const placeholder=useContext(ProductionPlaceholderContext)[block.id];
   let content:ReactNode;
   switch(block.type) {
     case "calculator": case "diagram": case "initiative_selector": case "roadmap": case "tabs": case "feedback": content=<InteractiveMediaContext value={media}><InteractiveBlock key={block.id+JSON.stringify(block.config)} block={block}/></InteractiveMediaContext>; break;
@@ -46,6 +48,7 @@ export function BlockView({block}:{block:ContentBlock}) {
     case "spacer": content=<div style={{height:Math.min(240,Math.max(8,Number(c["height"]) || 40))}}/>; break;
     case "cta": content=<div className="presentation-cta"><p>{str(c,"text")}</p>{safeUrl(str(c,"url"))?<Button asChild><a href={str(c,"url")} onClick={()=>interactions.event("cta_clicked",block.id)} target="_blank" rel="noopener noreferrer">{str(c,"label")}<ArrowUpRight/></a></Button>:<span>{str(c,"label")}</span>}</div>; break;
   }
+  if(placeholder&&["image","video"].includes(block.type)&&!str(c,"assetId")&&!str(c,"url"))content=<div className="presentation-media-placeholder"><ImageIcon/><span>{placeholder}</span></div>;
   return <div className={`content-block tone-${block.style.tone} align-${block.style.alignment} size-${block.style.fontSize}`} data-block-type={block.type}>{content}</div>;
 }
 export function presentationStyle(brand:Branding): CSSProperties {

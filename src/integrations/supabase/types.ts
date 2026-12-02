@@ -980,6 +980,49 @@ export type Database = {
           },
         ]
       }
+      viewer_sessions: {
+        Row: {
+          id: string
+          opened_at: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          opened_at?: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          opened_at?: string
+          organization_id?: string
+          presentation_id?: string
+          revision_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viewer_sessions_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "viewer_sessions_presentation_id_revision_id_fkey"
+            columns: ["presentation_id", "revision_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_revisions"
+            referencedColumns: ["presentation_id", "id"]
+          },
+        ]
+      }
       workspace_members: {
         Row: {
           created_at: string
@@ -1115,6 +1158,18 @@ export type Database = {
         Args: { asset: string; historical_revision?: string; target: string }
         Returns: string
       }
+      check_fields: {
+        Args: { fields: string[]; kind: string; lim?: number; v: Json }
+        Returns: undefined
+      }
+      check_object: {
+        Args: { allowed: string[]; required?: string[]; v: Json }
+        Returns: undefined
+      }
+      check_strings: {
+        Args: { lim: number; maxlen?: number; v: Json }
+        Returns: undefined
+      }
       consume_request_budget: {
         Args: { operation_name: string }
         Returns: undefined
@@ -1169,10 +1224,21 @@ export type Database = {
         Returns: string[]
       }
       my_workspaces: { Args: Record<PropertyKey, never>; Returns: string[] }
+      parse_arithmetic: {
+        Args: {
+          allowed: string[]
+          nest?: number
+          precedence: number
+          start_pos: number
+          tokens: string[]
+        }
+        Returns: Json
+      }
       prepare_production_publication: {
         Args: { doc: Json; target: string }
         Returns: Json
       }
+      production_slot: { Args: { doc: Json; u: Json }; Returns: Json }
       publish_presentation: {
         Args: {
           expected_version: number
@@ -1216,6 +1282,10 @@ export type Database = {
         Args: { block: string; kind: string; revision: string; target: string }
         Returns: Json
       }
+      revoke_presentation_approver: {
+        Args: { approver: string; target: string }
+        Returns: undefined
+      }
       revoke_presentation_viewer: {
         Args: { membership: string }
         Returns: undefined
@@ -1230,12 +1300,25 @@ export type Database = {
         }
         Returns: string
       }
+      save_draft_with_copies: {
+        Args: {
+          copies?: Json
+          document: Json
+          expected_version: number
+          target: string
+        }
+        Returns: number
+      }
       save_presentation_draft: {
         Args: { document: Json; expected_version: number; target: string }
         Returns: number
       }
       save_production_metadata: {
         Args: { metadata: Json; target: string }
+        Returns: undefined
+      }
+      save_production_notes: {
+        Args: { notes: Json; target: string }
         Returns: undefined
       }
       set_production_media_required: {
@@ -1262,13 +1345,33 @@ export type Database = {
         }
         Returns: string
       }
+      submit_scoped_feedback: {
+        Args: {
+          block?: string
+          chapter?: string
+          feedback_kind: string
+          initiative?: string
+          message: string
+          revision: string
+          target: string
+        }
+        Returns: string
+      }
       unpublish_presentation: { Args: { target: string }; Returns: undefined }
+      validate_arithmetic: {
+        Args: { allowed: string[]; expr: string }
+        Returns: undefined
+      }
       validate_interactive_block: {
         Args: { cfg: Json; kind: string }
         Returns: undefined
       }
       validate_presentation_document: {
         Args: { doc: Json }
+        Returns: undefined
+      }
+      validate_production_metadata: {
+        Args: { doc: Json; meta: Json; org: string }
         Returns: undefined
       }
     }

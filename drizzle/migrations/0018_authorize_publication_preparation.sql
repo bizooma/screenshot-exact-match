@@ -1,0 +1,1 @@
+ALTER FUNCTION public.prepare_production_publication(uuid,jsonb) SECURITY DEFINER; ALTER FUNCTION public.prepare_production_publication(uuid,jsonb) SET search_path=public;

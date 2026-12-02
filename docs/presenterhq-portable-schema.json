@@ -1,0 +1,3470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "presenterhq.portable"
+    },
+    "formatVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "contentSchemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "generator": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        }
+      },
+      "required": [
+        "tool"
+      ],
+      "additionalProperties": false
+    },
+    "presentation": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subtitle": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+        },
+        "description": {
+          "default": "",
+          "type": "string",
+          "maxLength": 5000
+        },
+        "coverAssetId": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "$media": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                }
+              },
+              "required": [
+                "$media"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "branding": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "theme": {
+              "type": "string",
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "primary": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "secondary": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "font": {
+              "type": "string",
+              "enum": [
+                "Inter",
+                "Georgia",
+                "Arial"
+              ]
+            },
+            "headingStyle": {
+              "type": "string",
+              "enum": [
+                "regular",
+                "bold"
+              ]
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "logoAssetId": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "$media": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    }
+                  },
+                  "required": [
+                    "$media"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "chapters": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "subtitle": {
+                "default": "",
+                "type": "string",
+                "maxLength": 500
+              },
+              "summary": {
+                "default": "",
+                "type": "string",
+                "maxLength": 2000
+              },
+              "layout": {
+                "default": "editorial",
+                "type": "string",
+                "enum": [
+                  "hero",
+                  "editorial",
+                  "split",
+                  "media",
+                  "dashboard",
+                  "comparison",
+                  "timeline",
+                  "summary",
+                  "closing",
+                  "custom"
+                ]
+              },
+              "hidden": {
+                "default": false,
+                "type": "boolean"
+              },
+              "branding": {
+                "default": {},
+                "type": "object",
+                "properties": {
+                  "theme": {
+                    "type": "string",
+                    "enum": [
+                      "light",
+                      "dark"
+                    ]
+                  },
+                  "primary": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "secondary": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "accent": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "background": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "font": {
+                    "type": "string",
+                    "enum": [
+                      "Inter",
+                      "Georgia",
+                      "Arial"
+                    ]
+                  },
+                  "headingStyle": {
+                    "type": "string",
+                    "enum": [
+                      "regular",
+                      "bold"
+                    ]
+                  },
+                  "radius": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 24
+                  },
+                  "logoAssetId": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$media": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                          }
+                        },
+                        "required": [
+                          "$media"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "backgroundAssetId": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "$media": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                      }
+                    },
+                    "required": [
+                      "$media"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "thumbnailAssetId": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "$media": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                      }
+                    },
+                    "required": [
+                      "$media"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "blocks": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "heading"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "level": {
+                              "type": "string",
+                              "enum": [
+                                "h1",
+                                "h2",
+                                "h3",
+                                "h4"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "level"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "rich_text"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "image"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "assetId": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$media": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "$media"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "alt": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "caption": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "aspect": {
+                              "type": "string",
+                              "enum": [
+                                "auto",
+                                "wide",
+                                "square",
+                                "portrait"
+                              ]
+                            },
+                            "fit": {
+                              "type": "string",
+                              "enum": [
+                                "cover",
+                                "contain"
+                              ]
+                            },
+                            "url": {
+                              "type": "string",
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": [
+                            "alt",
+                            "caption",
+                            "aspect",
+                            "fit"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "video"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "assetId": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$media": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "$media"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "url": {
+                              "type": "string",
+                              "maxLength": 2000
+                            },
+                            "posterAssetId": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$media": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "$media"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "captionsAssetId": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "$media": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                    }
+                                  },
+                                  "required": [
+                                    "$media"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "title": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "quote"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "attribution": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "attributionTitle": {
+                              "type": "string",
+                              "maxLength": 20000
+                            }
+                          },
+                          "required": [
+                            "text",
+                            "attribution",
+                            "attributionTitle"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "callout"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "text": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "icon": {
+                              "type": "string",
+                              "maxLength": 40
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "text",
+                            "icon"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "kpi"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "value": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "text": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "change": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "icon": {
+                              "type": "string",
+                              "maxLength": 40
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "value",
+                            "text",
+                            "change",
+                            "icon"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "card_grid"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "maxItems": 24,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  },
+                                  "assetId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "$media": {
+                                            "type": "string",
+                                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "$media"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "icon": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  }
+                                },
+                                "required": [
+                                  "title",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "columns": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 3
+                            }
+                          },
+                          "required": [
+                            "items",
+                            "columns"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "comparison"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "columns": {
+                              "minItems": 2,
+                              "maxItems": 8,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 20000
+                              }
+                            },
+                            "rows": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                }
+                              }
+                            },
+                            "highlighted": {
+                              "type": "integer",
+                              "minimum": -1,
+                              "maximum": 7
+                            }
+                          },
+                          "required": [
+                            "columns",
+                            "rows",
+                            "highlighted"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "timeline"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "maxItems": 30,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  },
+                                  "assetId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "$media": {
+                                            "type": "string",
+                                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "$media"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "icon": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  }
+                                },
+                                "required": [
+                                  "title",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "orientation": {
+                              "type": "string",
+                              "enum": [
+                                "vertical",
+                                "horizontal"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "items",
+                            "orientation"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "chart"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "bar",
+                                "line",
+                                "pie",
+                                "donut"
+                              ]
+                            },
+                            "items": {
+                              "minItems": 1,
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "legend": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "kind",
+                            "items",
+                            "legend"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "columns"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "columns": {
+                              "type": "integer",
+                              "minimum": 2,
+                              "maximum": 3
+                            },
+                            "items": {
+                              "minItems": 2,
+                              "maxItems": 3,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  },
+                                  "assetId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "$media": {
+                                            "type": "string",
+                                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "$media"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "icon": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  }
+                                },
+                                "required": [
+                                  "title",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "columns",
+                            "items"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "divider"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {},
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "spacer"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "height": {
+                              "type": "integer",
+                              "minimum": 8,
+                              "maximum": 240
+                            }
+                          },
+                          "required": [
+                            "height"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "cta"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "text": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "url": {
+                              "type": "string",
+                              "maxLength": 2000
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "text",
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "calculator"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "description": {
+                              "default": "",
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "currency": {
+                              "default": "USD",
+                              "type": "string",
+                              "enum": [
+                                "USD",
+                                "CAD",
+                                "GBP",
+                                "EUR"
+                              ]
+                            },
+                            "inputs": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "description": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "currency",
+                                      "percent"
+                                    ]
+                                  },
+                                  "default": {
+                                    "type": "number"
+                                  },
+                                  "min": {
+                                    "type": "number"
+                                  },
+                                  "max": {
+                                    "type": "number"
+                                  },
+                                  "step": {
+                                    "type": "number",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "slider": {
+                                    "default": false,
+                                    "type": "boolean"
+                                  },
+                                  "group": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "type",
+                                  "default",
+                                  "min",
+                                  "max",
+                                  "step"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "outputs": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "formula": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  },
+                                  "format": {
+                                    "type": "string",
+                                    "enum": [
+                                      "number",
+                                      "currency",
+                                      "percent"
+                                    ]
+                                  },
+                                  "display": {
+                                    "default": "kpi",
+                                    "type": "string",
+                                    "enum": [
+                                      "kpi",
+                                      "comparison",
+                                      "chart"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "formula",
+                                  "format"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "scenarios": {
+                              "default": [],
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                  },
+                                  "name": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "values": {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "number"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "name",
+                                  "values"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "visualization": {
+                              "default": "none",
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "bar"
+                              ]
+                            },
+                            "disclaimer": {
+                              "default": "Illustrative scenario, not a guarantee of financial results.",
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "allowSaving": {
+                              "default": false,
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "inputs",
+                            "outputs"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "diagram"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "description": {
+                              "default": "",
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "ecosystem",
+                                "flow",
+                                "hierarchy",
+                                "cycle",
+                                "journey",
+                                "venn"
+                              ]
+                            },
+                            "centralEntity": {
+                              "default": "",
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "nodes": {
+                              "minItems": 1,
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "text": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "icon": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 40
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "edges": {
+                              "default": [],
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "from": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                  },
+                                  "to": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                  },
+                                  "label": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "from",
+                                  "to"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "selectedKey": {
+                              "default": null,
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "kind",
+                            "nodes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "initiative_selector"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "description": {
+                              "default": "",
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "initiatives": {
+                              "minItems": 1,
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "description": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "category": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "priority": {
+                                    "default": "medium",
+                                    "type": "string",
+                                    "enum": [
+                                      "low",
+                                      "medium",
+                                      "high"
+                                    ]
+                                  },
+                                  "estimatedCost": {
+                                    "default": null,
+                                    "anyOf": [
+                                      {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "estimatedTimeline": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "owner": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "objective": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "outcome": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "dependencies": {
+                                    "default": [],
+                                    "maxItems": 30,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "allowApprovals": {
+                              "default": false,
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "initiatives"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "roadmap"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "description": {
+                              "default": "",
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "periods": {
+                              "minItems": 1,
+                              "maxItems": 30,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "text": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "initiatives": {
+                                    "default": [],
+                                    "maxItems": 30,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    }
+                                  },
+                                  "milestones": {
+                                    "default": [],
+                                    "maxItems": 30,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "selectedKey": {
+                              "default": null,
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "periods"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "tabs"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "tabs": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "maxLength": 200
+                                  },
+                                  "text": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 20000
+                                  },
+                                  "icon": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 40
+                                  },
+                                  "assetId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "$media": {
+                                            "type": "string",
+                                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "$media"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "items": {
+                                    "default": [],
+                                    "maxItems": 30,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "label",
+                                  "title"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "selectedKey": {
+                              "default": null,
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "tabs"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "type": {
+                          "const": "feedback"
+                        },
+                        "schemaVersion": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "hidden": {
+                          "default": false,
+                          "type": "boolean"
+                        },
+                        "column": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "style": {
+                          "default": {
+                            "tone": "default",
+                            "alignment": "left",
+                            "fontSize": "normal"
+                          },
+                          "type": "object",
+                          "properties": {
+                            "tone": {
+                              "default": "default",
+                              "type": "string",
+                              "enum": [
+                                "default",
+                                "primary",
+                                "secondary",
+                                "accent",
+                                "muted"
+                              ]
+                            },
+                            "alignment": {
+                              "default": "left",
+                              "type": "string",
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
+                            },
+                            "fontSize": {
+                              "default": "normal",
+                              "type": "string",
+                              "enum": [
+                                "small",
+                                "normal",
+                                "large"
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "config": {
+                          "$schema": "https://json-schema.org/draft/2020-12/schema",
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            "question": {
+                              "type": "string",
+                              "maxLength": 20000
+                            },
+                            "allowClarification": {
+                              "default": true,
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "question"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "type",
+                        "schemaVersion",
+                        "config"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "narration": {
+                "default": {
+                  "script": "",
+                  "transcript": "",
+                  "syncEnabled": false,
+                  "cues": []
+                },
+                "type": "object",
+                "properties": {
+                  "notRequired": {
+                    "type": "boolean"
+                  },
+                  "audioAssetId": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$media": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                          }
+                        },
+                        "required": [
+                          "$media"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "captionsAssetId": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$media": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                          }
+                        },
+                        "required": [
+                          "$media"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "script": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 50000
+                  },
+                  "transcript": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 50000
+                  },
+                  "syncEnabled": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "cues": {
+                    "default": [],
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "time": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 36000
+                        },
+                        "blockKey": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        },
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "reveal",
+                            "highlight"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "time",
+                        "blockKey",
+                        "action"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "title",
+              "blocks"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "title",
+        "chapters"
+      ],
+      "additionalProperties": false
+    },
+    "media": {
+      "default": [],
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "captions",
+              "document"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "altText": {
+            "default": "",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "imagePrompt": {
+            "default": "",
+            "type": "string",
+            "maxLength": 10000
+          },
+          "videoPrompt": {
+            "default": "",
+            "type": "string",
+            "maxLength": 10000
+          },
+          "fileName": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "required": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "productionNotes": {
+      "default": [],
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "kind": {
+            "default": "general",
+            "type": "string",
+            "enum": [
+              "editorial",
+              "storyboard",
+              "voice",
+              "general"
+            ]
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "contentSchemaVersion",
+    "presentation"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      ]
+    }
+  },
+  "title": "PresenterHQ portable presentation 1.0.0",
+  "$comment": "Additional runtime checks: 2,000,000 UTF-8 bytes; 1,000 total blocks; unique keys and valid references; manifest kinds match media locations; safe URLs; calculator allowlisted grammar (500 characters, 100 nodes, depth 20), earlier-output dependencies, default/scenario bounds; no imported ownership, credentials, private storage paths or signed URLs."
+}

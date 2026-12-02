@@ -31,16 +31,17 @@
 - Pending: BridgeTRUST 2027 professional narration files (to be uploaded after visual finalization).
 
 ## Phase 3 — import, interactive content and engagement
-- [ ] 1–2 Six interactive block types and safe calculator engine with presets.
+- [x] 1–2 Six interactive block types and safe calculator engine with presets.
 - [ ] 3–5 Portable JSON import/export, durable media placeholders, production notes.
 - [ ] 6 Interactive diagrams, roadmaps and tabs.
 - [ ] 7–8 Initiative decisions/approvals and viewer feedback.
 - [ ] 9 Engagement analytics (Insights) with approved custom shared rate limiter for import, feedback and analytics.
-- [ ] 10 Real-audio narration playback verification.
+- [ ] 10 Real-audio narration playback verification — desktop/mobile play, pause, speed, transcript, captions, reveal/highlight and backward seek passed; replay/expiry-renewal acceptance remains.
 - [ ] 11 Enhanced production readiness.
 - [ ] 12–13 Security/regression testing and nine Phase 3 documentation files.
 
 ### Phase 3 remaining acceptance gates
+- [ ] Complete the uploaded continuation request: all acceptance gates, actual sample import/export, audio playback, and nine downloadable documents.
 - [ ] Complete strict database parity for all new configurations and expression grammar; new block acceptance is not yet complete.
 - [ ] Verify scenario save/readback, decisions, explicit approvals, replies and revocation end-to-end.
 - [ ] Complete diagram visual modes, presentation/chapter/initiative feedback and approver picker.
@@ -48,3 +49,9 @@
 - [ ] Extend Insights completion/time/privacy and public-view tracking; verify event catalog and actual recording.
 - [ ] Real-audio playback/cue tests and all-block mobile/keyboard browser verification.
 - [ ] Final canonical contract, nine documentation files and tested downloadable sample.
+
+### Verified continuation results
+- [x] Preserve 124 baseline tests; latest suite 134/134 passed across 11 files.
+- [x] Import all-block sample through the actual UI; assign image to both locations; private publication and independent export/reimport.
+- [x] Tighten direct-RPC arithmetic, media-location and authenticated engagement validation.
+- [ ] Final acceptance: live multi-user responses/approvals/Insights, exhaustive copy/media and all-block keyboard checks, schema parity review and final security scan — verification still required, not awaiting user approval.

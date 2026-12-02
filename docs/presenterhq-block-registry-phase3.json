@@ -1,0 +1,1767 @@
+{
+  "contentSchemaVersion": 1,
+  "portableFormatVersion": "1.0.0",
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Heading",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "text": "A clear idea, beautifully told.",
+        "level": "h2"
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "rich_text",
+      "name": "Rich text",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "text": "Start with your story. Make the important ideas **stand out**."
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "assetId": null,
+        "alt": "",
+        "caption": "",
+        "aspect": "wide",
+        "fit": "cover"
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "$media": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                  }
+                },
+                "required": [
+                  "$media"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "aspect": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "wide",
+              "square",
+              "portrait"
+            ]
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "contain"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "alt",
+          "caption",
+          "aspect",
+          "fit"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "video",
+      "name": "Video",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "assetId": null,
+        "url": "",
+        "posterAssetId": null,
+        "captionsAssetId": null,
+        "title": "Presentation video"
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "$media": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                  }
+                },
+                "required": [
+                  "$media"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "posterAssetId": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "$media": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                  }
+                },
+                "required": [
+                  "$media"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captionsAssetId": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "$media": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                  }
+                },
+                "required": [
+                  "$media"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "url",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "quote",
+      "name": "Quote",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "text": "The best way to predict the future is to create it.",
+        "attribution": "Attribution",
+        "attributionTitle": ""
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "attribution": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "attributionTitle": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "text",
+          "attribution",
+          "attributionTitle"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "callout",
+      "name": "Callout",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "The key takeaway",
+        "text": "Bring the most important idea into focus.",
+        "icon": "info"
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "icon"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "kpi",
+      "name": "KPI card",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "label": "Metric",
+        "value": "0",
+        "text": "Supporting context",
+        "change": "",
+        "icon": "trend"
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "change": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "text",
+          "change",
+          "icon"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "card_grid",
+      "name": "Card grid",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "columns": 3,
+        "items": [
+          {
+            "title": "First priority",
+            "text": "Your supporting detail.",
+            "assetId": null
+          },
+          {
+            "title": "Second priority",
+            "text": "Your supporting detail.",
+            "assetId": null
+          },
+          {
+            "title": "Third priority",
+            "text": "Your supporting detail.",
+            "assetId": null
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "value": {
+                  "type": "number"
+                },
+                "assetId": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "$media": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        }
+                      },
+                      "required": [
+                        "$media"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "icon": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "title",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "columns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "items",
+          "columns"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "comparison",
+      "name": "Comparison table",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "columns": [
+          "Criteria",
+          "Today",
+          "Tomorrow"
+        ],
+        "rows": [
+          [
+            "Focus",
+            "Current approach",
+            "Future opportunity"
+          ],
+          [
+            "Outcome",
+            "Baseline",
+            "Target"
+          ]
+        ],
+        "highlighted": 2
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "columns": {
+            "minItems": 2,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            }
+          },
+          "rows": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 20000
+              }
+            }
+          },
+          "highlighted": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 7
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "highlighted"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "timeline",
+      "name": "Timeline",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "orientation": "vertical",
+        "items": [
+          {
+            "label": "Q1",
+            "title": "Establish the foundation",
+            "text": "Align on goals and priorities."
+          },
+          {
+            "label": "Q2",
+            "title": "Build momentum",
+            "text": "Deliver the first milestones."
+          },
+          {
+            "label": "Q3",
+            "title": "Expand the impact",
+            "text": "Learn, adapt and grow."
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "value": {
+                  "type": "number"
+                },
+                "assetId": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "$media": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        }
+                      },
+                      "required": [
+                        "$media"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "icon": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "title",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "vertical",
+              "horizontal"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "orientation"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "chart",
+      "name": "Chart",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "Performance",
+        "kind": "bar",
+        "legend": true,
+        "items": [
+          {
+            "label": "Q1",
+            "value": 30
+          },
+          {
+            "label": "Q2",
+            "value": 45
+          },
+          {
+            "label": "Q3",
+            "value": 60
+          },
+          {
+            "label": "Q4",
+            "value": 80
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "line",
+              "pie",
+              "donut"
+            ]
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "legend": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "items",
+          "legend"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "columns",
+      "name": "Column layout",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "columns": 2,
+        "items": [
+          {
+            "title": "First perspective",
+            "text": "Your content."
+          },
+          {
+            "title": "Second perspective",
+            "text": "Your content."
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 3
+          },
+          "items": {
+            "minItems": 2,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "value": {
+                  "type": "number"
+                },
+                "assetId": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "$media": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        }
+                      },
+                      "required": [
+                        "$media"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "icon": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "title",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "columns",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "divider",
+      "name": "Divider",
+      "schemaVersion": 1,
+      "defaultConfig": {},
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "spacer",
+      "name": "Spacer",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "height": 40
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 240
+          }
+        },
+        "required": [
+          "height"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "cta",
+      "name": "Call to action",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "label": "Explore more",
+        "text": "Take the next step.",
+        "url": "https://presenterhq.com"
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "label",
+          "text",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "calculator",
+      "name": "Calculator",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "SaaS recurring revenue",
+        "description": "Illustrative annualized scenarios.",
+        "currency": "USD",
+        "inputs": [
+          {
+            "key": "products",
+            "label": "Products",
+            "description": "",
+            "type": "number",
+            "default": 1,
+            "min": 0,
+            "max": 100000000,
+            "step": 1,
+            "slider": false,
+            "group": ""
+          },
+          {
+            "key": "subscribers",
+            "label": "Subscribers",
+            "description": "",
+            "type": "number",
+            "default": 100,
+            "min": 0,
+            "max": 100000000,
+            "step": 1,
+            "slider": false,
+            "group": ""
+          },
+          {
+            "key": "monthly_price",
+            "label": "Monthly price",
+            "description": "",
+            "type": "currency",
+            "default": 99,
+            "min": 0,
+            "max": 100000000,
+            "step": 0.01,
+            "slider": false,
+            "group": ""
+          },
+          {
+            "key": "expense_percent",
+            "label": "Modeled expenses (%)",
+            "description": "",
+            "type": "percent",
+            "default": 30,
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "slider": false,
+            "group": ""
+          }
+        ],
+        "outputs": [
+          {
+            "key": "monthly_revenue",
+            "label": "Monthly recurring revenue",
+            "formula": "products * subscribers * monthly_price",
+            "format": "currency",
+            "display": "kpi"
+          },
+          {
+            "key": "annualized_revenue",
+            "label": "Annualized recurring revenue",
+            "formula": "monthly_revenue * 12",
+            "format": "currency",
+            "display": "kpi"
+          },
+          {
+            "key": "modeled_expenses",
+            "label": "Modeled annual expenses",
+            "formula": "annualized_revenue * expense_percent / 100",
+            "format": "currency",
+            "display": "kpi"
+          },
+          {
+            "key": "remaining_revenue",
+            "label": "Revenue remaining after modeled expenses",
+            "formula": "annualized_revenue - modeled_expenses",
+            "format": "currency",
+            "display": "kpi"
+          }
+        ],
+        "scenarios": [],
+        "visualization": "none",
+        "disclaimer": "Illustrative scenario, not a guarantee of financial results.",
+        "allowSaving": false
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20000
+          },
+          "currency": {
+            "default": "USD",
+            "type": "string",
+            "enum": [
+              "USD",
+              "CAD",
+              "GBP",
+              "EUR"
+            ]
+          },
+          "inputs": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "description": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "currency",
+                    "percent"
+                  ]
+                },
+                "default": {
+                  "type": "number"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "step": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "slider": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "group": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "type",
+                "default",
+                "min",
+                "max",
+                "step"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "outputs": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "formula": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "currency",
+                    "percent"
+                  ]
+                },
+                "display": {
+                  "default": "kpi",
+                  "type": "string",
+                  "enum": [
+                    "kpi",
+                    "comparison",
+                    "chart"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "formula",
+                "format"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "scenarios": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "values": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "visualization": {
+            "default": "none",
+            "type": "string",
+            "enum": [
+              "none",
+              "bar"
+            ]
+          },
+          "disclaimer": {
+            "default": "Illustrative scenario, not a guarantee of financial results.",
+            "type": "string",
+            "maxLength": 20000
+          },
+          "allowSaving": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "inputs",
+          "outputs"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "diagram",
+      "name": "Interactive diagram",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "Process",
+        "description": "",
+        "kind": "flow",
+        "centralEntity": "",
+        "selectedKey": null,
+        "nodes": [
+          {
+            "key": "identify",
+            "label": "Identify",
+            "text": "",
+            "icon": ""
+          },
+          {
+            "key": "develop",
+            "label": "Develop",
+            "text": "",
+            "icon": ""
+          },
+          {
+            "key": "implement",
+            "label": "Implement",
+            "text": "",
+            "icon": ""
+          },
+          {
+            "key": "validate",
+            "label": "Validate",
+            "text": "",
+            "icon": ""
+          },
+          {
+            "key": "commercialize",
+            "label": "Commercialize",
+            "text": "",
+            "icon": ""
+          },
+          {
+            "key": "scale",
+            "label": "Scale",
+            "text": "",
+            "icon": ""
+          }
+        ],
+        "edges": [
+          {
+            "from": "identify",
+            "to": "develop",
+            "label": ""
+          },
+          {
+            "from": "develop",
+            "to": "implement",
+            "label": ""
+          },
+          {
+            "from": "implement",
+            "to": "validate",
+            "label": ""
+          },
+          {
+            "from": "validate",
+            "to": "commercialize",
+            "label": ""
+          },
+          {
+            "from": "commercialize",
+            "to": "scale",
+            "label": ""
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20000
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ecosystem",
+              "flow",
+              "hierarchy",
+              "cycle",
+              "journey",
+              "venn"
+            ]
+          },
+          "centralEntity": {
+            "default": "",
+            "type": "string",
+            "maxLength": 200
+          },
+          "nodes": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "text": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "icon": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "default": [],
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "label": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "selectedKey": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "initiative_selector",
+      "name": "Initiative selector",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "Proposed initiatives",
+        "description": "",
+        "allowApprovals": false,
+        "initiatives": [
+          {
+            "key": "initiative-1",
+            "title": "First initiative",
+            "description": "",
+            "category": "",
+            "priority": "medium",
+            "estimatedCost": null,
+            "estimatedTimeline": "",
+            "owner": "",
+            "objective": "",
+            "outcome": "",
+            "dependencies": []
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20000
+          },
+          "initiatives": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "description": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "category": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "priority": {
+                  "default": "medium",
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                "estimatedCost": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "estimatedTimeline": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "owner": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "objective": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "outcome": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "dependencies": {
+                  "default": [],
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "allowApprovals": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "initiatives"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "roadmap",
+      "name": "Interactive roadmap",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "Roadmap",
+        "description": "",
+        "selectedKey": null,
+        "periods": [
+          {
+            "key": "q1",
+            "label": "Q1",
+            "title": "Foundation",
+            "text": "",
+            "initiatives": [
+              "Align priorities"
+            ],
+            "milestones": []
+          },
+          {
+            "key": "q2",
+            "label": "Q2",
+            "title": "Momentum",
+            "text": "",
+            "initiatives": [
+              "Deliver milestones"
+            ],
+            "milestones": []
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 20000
+          },
+          "periods": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "text": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "initiatives": {
+                  "default": [],
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "milestones": {
+                  "default": [],
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "selectedKey": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "periods"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "tabs",
+      "name": "Interactive tabs",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "Perspectives",
+        "selectedKey": null,
+        "tabs": [
+          {
+            "key": "current",
+            "label": "Current",
+            "title": "Current approach",
+            "text": "",
+            "icon": "",
+            "assetId": null,
+            "items": []
+          },
+          {
+            "key": "proposed",
+            "label": "Proposed",
+            "title": "Proposed approach",
+            "text": "",
+            "icon": "",
+            "assetId": null,
+            "items": []
+          }
+        ]
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "tabs": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "text": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "icon": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "assetId": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "$media": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                        }
+                      },
+                      "required": [
+                        "$media"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "items": {
+                  "default": [],
+                  "maxItems": 30,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "selectedKey": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "tabs"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    },
+    {
+      "type": "feedback",
+      "name": "Viewer feedback",
+      "schemaVersion": 1,
+      "defaultConfig": {
+        "title": "Your perspective",
+        "question": "What would you like to clarify?",
+        "allowClarification": true
+      },
+      "portableConfigurationSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "allowClarification": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "editor": true,
+      "renderer": true,
+      "databaseValidation": true
+    }
+  ]
+}

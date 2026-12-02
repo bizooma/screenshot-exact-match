@@ -1,11 +1,12 @@
 import type { Chapter, ContentBlock } from "./studio-schema";
+import { interactiveSchemas } from "./interactive-schema";
 
 export type ReadinessStatus = "ready" | "in_progress" | "not_started" | "optional" | "not_needed";
 export type ReadinessArea = "content" | "visuals" | "interactive" | "narration" | "captions";
 export type ReadinessItem = { area: ReadinessArea; label: string; status: ReadinessStatus; detail: string };
 
 const VISUAL: ContentBlock["type"][] = ["image", "video"];
-const INTERACTIVE: ContentBlock["type"][] = ["chart", "comparison", "timeline", "cta", "card_grid"];
+const INTERACTIVE: ContentBlock["type"][] = ["chart", "comparison", "timeline", "cta", "card_grid", "calculator", "diagram", "initiative_selector", "roadmap", "tabs", "feedback"];
 const has = (c: Record<string, unknown>, k: string) => typeof c[k] === "string" && (c[k] as string).trim().length > 0;
 
 function visualIssue(b: ContentBlock) {
@@ -14,6 +15,7 @@ function visualIssue(b: ContentBlock) {
   return null;
 }
 function interactiveIssue(b: ContentBlock) {
+  if (b.type in interactiveSchemas && !interactiveSchemas[b.type as keyof typeof interactiveSchemas].safeParse(b.config).success) return "an interactive configuration is invalid";
   if (b.type === "cta" && !has(b.config, "url")) return "a call to action has no destination";
   if (b.type === "chart" && !has(b.config, "title")) return "a chart has no title";
   return null;
@@ -35,7 +37,7 @@ export function chapterReadiness(chapter: Chapter): ReadinessItem[] {
   const visuals = visualCount === 0 ? (signoff.visuals ? { status: "ready" as const, detail: "Finalized without media." } : { status: "not_needed" as const, detail: "No images or video in this chapter." }) : signed(signoff.visuals, visualBlocks.map(visualIssue).find(Boolean) ?? null, visualCount, "visuals");
   const interactiveBlocks = blocks.filter(b => INTERACTIVE.includes(b.type));
   const interactive = interactiveBlocks.length === 0 ? (signoff.interactive ? { status: "ready" as const, detail: "Finalized without interactive elements." } : { status: "not_needed" as const, detail: "No interactive elements in this chapter." }) : signed(signoff.interactive, interactiveBlocks.map(interactiveIssue).find(Boolean) ?? null, interactiveBlocks.length, "interactive elements");
-  const narrationItem = narration.audioAssetId ? { status: "ready" as const, detail: narration.syncEnabled && narration.cues.length ? `Audio uploaded · ${narration.cues.length} sync cue${narration.cues.length === 1 ? "" : "s"}.` : "Audio uploaded." } : narration.script.trim() ? { status: "in_progress" as const, detail: "Script drafted — audio can be added later." } : { status: "optional" as const, detail: "Optional — add narration whenever it is recorded." };
+  const narrationItem = narration.notRequired ? {status:"not_needed" as const,detail:"Creator marked narration as not required."} : narration.audioAssetId ? { status: "ready" as const, detail: narration.syncEnabled && narration.cues.length ? `Audio uploaded · ${narration.cues.length} sync cue${narration.cues.length === 1 ? "" : "s"}.` : "Audio uploaded." } : narration.script.trim() ? { status: "in_progress" as const, detail: "Script drafted — audio can be added later." } : { status: "optional" as const, detail: "Optional — add narration whenever it is recorded." };
   const captions = narration.captionsAssetId ? { status: "ready" as const, detail: "Caption file attached." } : narration.transcript.trim() ? { status: narration.audioAssetId ? "in_progress" as const : "ready" as const, detail: narration.audioAssetId ? "Transcript available — a caption file is recommended." : "Transcript ready." } : narration.audioAssetId ? { status: "not_started" as const, detail: "Add a transcript or caption file for accessibility." } : { status: "optional" as const, detail: "Optional until narration is added." };
   return [
     { area: "content", label: "Content", ...content },

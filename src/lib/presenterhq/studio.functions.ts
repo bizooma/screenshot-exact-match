@@ -21,8 +21,8 @@ export const getStudio = createServerFn({ method: "GET" }).middleware([requireSu
   ]);
   return { ...draft, history: checked(history) ?? [], invitations: checked(invitations) ?? [], assets: checked(assets) ?? [] };
 });
-export const saveStudio = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id, version: z.number().int().nonnegative(), document: documentSchema })).handler(async ({ data, context }) => {
-  const version = checked(await context.supabase.rpc("save_presentation_draft", { target: data.id, expected_version: data.version, document: JSON.parse(JSON.stringify(data.document)) as Json }));
+export const saveStudio = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id, version: z.number().int().nonnegative(), document: documentSchema, copies: z.array(z.object({from:id,to:id})).max(1000).default([]) })).handler(async ({ data, context }) => {
+  const version = checked(await context.supabase.rpc("save_draft_with_copies", { target: data.id, expected_version: data.version, document: JSON.parse(JSON.stringify(data.document)) as Json, copies: data.copies }));
   if(version===null)throw new Error("Unable to save this draft.");
   return { version };
 });
@@ -86,15 +86,14 @@ export const createFromTemplate = createServerFn({ method: "POST" }).middleware(
 });
 export const duplicateStudio = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(id).handler(async ({ data, context }) => {
   const source = draftPacket.parse(checked(await context.supabase.rpc("read_presentation_draft", { target: data })));
-  const metadata = checked(await context.supabase.from("presentations").select("presentation_type").eq("id",data).single());
-  const p = checked(await context.supabase.from("presentations").insert({ organization_id: source.organizationId, workspace_id: source.workspaceId, owner_id: context.userId, title: `${source.document.title.slice(0,190)} (copy)`, presentation_type: metadata?.presentation_type ?? "custom" }).select("id").single());
-  if (!p) throw new Error("Unable to duplicate presentation.");
+
   const production=checked(await context.supabase.rpc("read_production_metadata",{target:data}));
   const imported=preparePortable(JSON.stringify(exportPortable(source.document, production as Parameters<typeof exportPortable>[1])));
-  const doc = { ...imported.document, title: `${source.document.title.slice(0,190)} (copy)`, chapters: source.document.chapters.map((c,i)=>{const mapped=imported.document.chapters[i];if(!mapped)return cloneChapter(c);return {...structuredClone(c),id:mapped.id,blocks:c.blocks.map((b,j)=>({...structuredClone(b),id:mapped.blocks[j]?.id??crypto.randomUUID()})),narration:{...structuredClone(c.narration),cues:mapped.narration.cues}};}) };
-  try { checked(await context.supabase.rpc("save_presentation_draft", { target: p.id, expected_version: 0, document: JSON.parse(JSON.stringify(doc)) as Json })); } catch(e) { await context.supabase.from("presentations").delete().eq("id", p.id); throw e; }
-  checked(await context.supabase.rpc("save_production_metadata",{target:p.id,metadata:JSON.parse(JSON.stringify({media:imported.media,usages:imported.usages.map(u=>{const previous=(production as {usages:{mediaKey:string;assetId:string|null}[]}).usages.find(x=>x.mediaKey===u.mediaKey);return previous?.assetId?{...u,assetId:previous.assetId,status:"assigned"}:u;}),notes:imported.notes})) as Json}));
-  return p;
+  const doc:PresentationDocument={...structuredClone(source.document),title:`${source.document.title.slice(0,190)} (copy)`,chapters:source.document.chapters.map((c,i)=>{const mapped=imported.document.chapters[i];if(!mapped)return cloneChapter(c);return {...structuredClone(c),id:mapped.id,signoff:{content:false,visuals:false,interactive:false},blocks:c.blocks.map((b,j)=>({...structuredClone(b),id:mapped.blocks[j]?.id??crypto.randomUUID()})),narration:{...structuredClone(c.narration),cues:mapped.narration.cues}};})};
+  const usages=imported.usages.map(u=>{let value:unknown=u.chapterId?doc.chapters.find(c=>c.id===u.chapterId):doc;if(u.blockId&&value&&typeof value==='object'&&'blocks' in value)value=(value as PresentationDocument['chapters'][number]).blocks.find(b=>b.id===u.blockId);for(const part of u.propertyPath){if(value&&typeof value==='object')value=(value as Record<string,unknown>)[part];else value=null;}return {...u,assetId:typeof value==='string'?value:null,status:typeof value==='string'?'assigned':'awaiting'};});
+  const result=checked(await context.supabase.rpc("import_portable_presentation",{destination:source.workspaceId,document:JSON.parse(JSON.stringify(doc)) as Json,metadata:JSON.parse(JSON.stringify({media:imported.media,usages,notes:imported.notes})) as Json,report:{...imported.report,source:'duplicate'}}));
+  if(!result)throw new Error("Unable to duplicate presentation.");
+  return {id:result};
 });
 const mediaRequest=z.object({presentationId:id,assetIds:z.array(id).max(100),revisionId:id.optional(),draft:z.boolean().default(false)});
 const pathsSchema=z.array(z.object({id,path:z.string()}));

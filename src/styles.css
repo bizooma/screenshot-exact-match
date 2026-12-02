@@ -1209,3 +1209,11 @@
 .import-validation dd { font-weight:600;overflow-wrap:anywhere; }
 .production-asset { border-top:1px solid var(--border);padding-block:16px; }
 .player-engagement { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 20px;border-top:1px solid var(--border);font-size:12px; }
+
+.diagram-map { position: relative; width: 100%; min-width: 0; margin-block: 20px; }
+.diagram-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.diagram-edge { stroke: var(--presentation-primary); stroke-width: .4; opacity: .6; }
+.diagram-region { fill: var(--presentation-primary); fill-opacity: .08; stroke: var(--presentation-primary); stroke-width: .3; }
+.diagram-map-node { position: absolute; transform: translate(-50%,-50%); max-width: 28%; width: 150px; min-height: 48px; height: auto; white-space: normal; overflow-wrap: anywhere; font-size: 13px; padding: 8px; }
+.diagram-central-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); max-width: 28%; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+@media(max-width:600px) { .diagram-map-node { font-size: 11px; padding: 5px; max-width: 29%; } .diagram-central-label { font-size: 12px; } }
