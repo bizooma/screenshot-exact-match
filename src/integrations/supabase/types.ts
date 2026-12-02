@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      anonymous_event_counters: {
+        Row: {
+          requests: number
+          session_id: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          requests?: number
+          session_id: string
+          window_start: string
+        }
+        Update: {
+          requests?: number
+          session_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -47,6 +66,217 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      calculator_scenarios: {
+        Row: {
+          block_id: string
+          created_at: string
+          id: string
+          input_values: NonNullable<Json>
+          name: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_id: string
+          created_at?: string
+          id?: string
+          input_values: NonNullable<Json>
+          name: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          user_id: string
+        }
+        Update: {
+          block_id?: string
+          created_at?: string
+          id?: string
+          input_values?: NonNullable<Json>
+          name?: string
+          organization_id?: string
+          presentation_id?: string
+          revision_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calculator_scenarios_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "calculator_scenarios_presentation_id_revision_id_fkey"
+            columns: ["presentation_id", "revision_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_revisions"
+            referencedColumns: ["presentation_id", "id"]
+          },
+        ]
+      }
+      engagement_events: {
+        Row: {
+          block_id: string | null
+          chapter_id: string | null
+          created_at: string
+          engaged_ms: number | null
+          event_name: string
+          id: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          session_id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          block_id?: string | null
+          chapter_id?: string | null
+          created_at?: string
+          engaged_ms?: number | null
+          event_name: string
+          id: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          session_id: string
+          user_id?: string | null
+        }
+        Update: {
+          block_id?: string | null
+          chapter_id?: string | null
+          created_at?: string
+          engaged_ms?: number | null
+          event_name?: string
+          id?: string
+          organization_id?: string
+          presentation_id?: string
+          revision_id?: string
+          session_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "engagement_events_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "engagement_events_presentation_id_revision_id_fkey"
+            columns: ["presentation_id", "revision_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_revisions"
+            referencedColumns: ["presentation_id", "id"]
+          },
+        ]
+      }
+      feedback_replies: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          feedback_id: string
+          id: string
+          organization_id: string
+          presentation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          feedback_id: string
+          id?: string
+          organization_id: string
+          presentation_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          feedback_id?: string
+          id?: string
+          organization_id?: string
+          presentation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_replies_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_feedback"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feedback_replies_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      initiative_decisions: {
+        Row: {
+          block_id: string
+          created_at: string
+          decision: string
+          id: string
+          initiative_key: string
+          is_formal_approval: boolean
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_id: string
+          created_at?: string
+          decision: string
+          id?: string
+          initiative_key: string
+          is_formal_approval?: boolean
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          user_id: string
+        }
+        Update: {
+          block_id?: string
+          created_at?: string
+          decision?: string
+          id?: string
+          initiative_key?: string
+          is_formal_approval?: boolean
+          organization_id?: string
+          presentation_id?: string
+          revision_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "initiative_decisions_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "initiative_decisions_presentation_id_revision_id_fkey"
+            columns: ["presentation_id", "revision_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_revisions"
+            referencedColumns: ["presentation_id", "id"]
           },
         ]
       }
@@ -178,6 +408,39 @@ export type Database = {
         }
         Relationships: []
       }
+      presentation_approvers: {
+        Row: {
+          assigned_by: string
+          created_at: string
+          organization_id: string
+          presentation_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by: string
+          created_at?: string
+          organization_id: string
+          presentation_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_by?: string
+          created_at?: string
+          organization_id?: string
+          presentation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_approvers_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       presentation_chapters: {
         Row: {
           background_asset_id: string | null
@@ -258,6 +521,119 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "media_assets"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      presentation_feedback: {
+        Row: {
+          block_id: string | null
+          body: string
+          chapter_id: string | null
+          created_at: string
+          id: string
+          initiative_key: string | null
+          kind: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          block_id?: string | null
+          body: string
+          chapter_id?: string | null
+          created_at?: string
+          id?: string
+          initiative_key?: string | null
+          kind: string
+          organization_id: string
+          presentation_id: string
+          revision_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          block_id?: string | null
+          body?: string
+          chapter_id?: string | null
+          created_at?: string
+          id?: string
+          initiative_key?: string | null
+          kind?: string
+          organization_id?: string
+          presentation_id?: string
+          revision_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_feedback_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "presentation_feedback_presentation_id_revision_id_fkey"
+            columns: ["presentation_id", "revision_id"]
+            isOneToOne: false
+            referencedRelation: "presentation_revisions"
+            referencedColumns: ["presentation_id", "id"]
+          },
+        ]
+      }
+      presentation_imports: {
+        Row: {
+          created_at: string
+          format_version: string
+          id: string
+          organization_id: string
+          presentation_id: string
+          summary: NonNullable<Json>
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          format_version: string
+          id?: string
+          organization_id: string
+          presentation_id: string
+          summary?: NonNullable<Json>
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          format_version?: string
+          id?: string
+          organization_id?: string
+          presentation_id?: string
+          summary?: NonNullable<Json>
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presentation_imports_organization_id_presentation_id_fkey"
+            columns: ["organization_id", "presentation_id"]
+            isOneToOne: false
+            referencedRelation: "presentations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "presentation_imports_organization_id_workspace_id_fkey"
+            columns: ["organization_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["organization_id", "id"]
           },
         ]
       }
@@ -418,6 +794,7 @@ export type Database = {
           organization_id: string
           owner_id: string
           presentation_type: string
+          production_metadata: NonNullable<Json>
           publication_visibility: string
           published_revision_id: string | null
           status: string
@@ -438,6 +815,7 @@ export type Database = {
           organization_id: string
           owner_id: string
           presentation_type?: string
+          production_metadata?: NonNullable<Json>
           publication_visibility?: string
           published_revision_id?: string | null
           status?: string
@@ -457,6 +835,7 @@ export type Database = {
           organization_id?: string
           owner_id?: string
           presentation_type?: string
+          production_metadata?: NonNullable<Json>
           publication_visibility?: string
           published_revision_id?: string | null
           status?: string
@@ -512,6 +891,28 @@ export type Database = {
           full_name?: string
           id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      request_counters: {
+        Row: {
+          operation: string
+          requests: number
+          user_id: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          operation: string
+          requests?: number
+          user_id: string
+          window_start: string
+        }
+        Update: {
+          operation?: string
+          requests?: number
+          user_id?: string
+          window_start?: string
         }
         Relationships: []
       }
@@ -668,9 +1069,55 @@ export type Database = {
         Args: { raw_token: string }
         Returns: string
       }
+      assert_current_viewer: {
+        Args: { revision: string; target: string }
+        Returns: {
+          branding: NonNullable<Json>
+          cover_asset_id: string | null
+          created_at: string
+          description: string
+          draft_version: number
+          id: string
+          organization_id: string
+          owner_id: string
+          presentation_type: string
+          production_metadata: NonNullable<Json>
+          publication_visibility: string
+          published_revision_id: string | null
+          status: string
+          subtitle: string
+          title: string
+          updated_at: string
+          visibility: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "presentations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      assign_presentation_approver: {
+        Args: { approver: string; target: string }
+        Returns: undefined
+      }
+      assign_production_asset: {
+        Args: {
+          asset: string
+          expected_version: number
+          media_key: string
+          target: string
+        }
+        Returns: number
+      }
       authorized_presentation_asset: {
         Args: { asset: string; historical_revision?: string; target: string }
         Returns: string
+      }
+      consume_request_budget: {
+        Args: { operation_name: string }
+        Returns: undefined
       }
       create_invitation: {
         Args: {
@@ -682,9 +1129,22 @@ export type Database = {
         Returns: string
       }
       create_organization: { Args: { org_name: string }; Returns: string }
+      import_portable_presentation: {
+        Args: {
+          destination: string
+          document: Json
+          metadata: Json
+          report: Json
+        }
+        Returns: string
+      }
       invite_presentation_viewer: {
         Args: { email_address: string; target: string }
         Returns: string
+      }
+      manage_presentation_feedback: {
+        Args: { feedback: string; new_status: string; reply?: string }
+        Returns: undefined
       }
       media_is_pinned: { Args: { asset_path: string }; Returns: boolean }
       my_creator_organizations: {
@@ -709,6 +1169,10 @@ export type Database = {
         Returns: string[]
       }
       my_workspaces: { Args: Record<PropertyKey, never>; Returns: string[] }
+      prepare_production_publication: {
+        Args: { doc: Json; target: string }
+        Returns: Json
+      }
       publish_presentation: {
         Args: {
           expected_version: number
@@ -722,23 +1186,87 @@ export type Database = {
         Returns: Json
       }
       read_presentation_draft: { Args: { target: string }; Returns: Json }
+      read_production_metadata: { Args: { target: string }; Returns: Json }
       read_published_presentation: {
         Args: { historical_revision?: string; target: string }
         Returns: Json
+      }
+      reconcile_production_metadata: {
+        Args: { doc: Json; target: string }
+        Returns: undefined
+      }
+      record_engagement_event: {
+        Args: {
+          block?: string
+          chapter?: string
+          engaged?: number
+          event_id: string
+          name: string
+          revision: string
+          session: string
+          target: string
+        }
+        Returns: undefined
       }
       remove_member: {
         Args: { member_id: string; org_id: string }
         Returns: undefined
       }
+      revision_block: {
+        Args: { block: string; kind: string; revision: string; target: string }
+        Returns: Json
+      }
       revoke_presentation_viewer: {
         Args: { membership: string }
         Returns: undefined
+      }
+      save_calculator_scenario: {
+        Args: {
+          block: string
+          revision: string
+          scenario_name: string
+          target: string
+          values_input: Json
+        }
+        Returns: string
       }
       save_presentation_draft: {
         Args: { document: Json; expected_version: number; target: string }
         Returns: number
       }
+      save_production_metadata: {
+        Args: { metadata: Json; target: string }
+        Returns: undefined
+      }
+      set_production_media_required: {
+        Args: { is_required: boolean; media_key: string; target: string }
+        Returns: undefined
+      }
+      submit_initiative_decision: {
+        Args: {
+          block: string
+          choice: string
+          initiative: string
+          revision: string
+          target: string
+        }
+        Returns: string
+      }
+      submit_presentation_feedback: {
+        Args: {
+          block: string
+          feedback_kind: string
+          message: string
+          revision: string
+          target: string
+        }
+        Returns: string
+      }
       unpublish_presentation: { Args: { target: string }; Returns: undefined }
+      validate_interactive_block: {
+        Args: { cfg: Json; kind: string }
+        Returns: undefined
+      }
       validate_presentation_document: {
         Args: { doc: Json }
         Returns: undefined

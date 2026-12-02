@@ -39,3 +39,9 @@ use the editor.
 - Private media uses organization-prefixed paths in a restricted storage bucket with short-lived signed viewing URLs.
 - Narration is optional per chapter (`narration`/`signoff` on chapters): nothing may require audio to save, preview, publish or view; the player renders no audio UI without a resolved narration file. Why: content is finalized before narration is recorded.
 - Sync cues only alter block visibility while narration is actively playing; otherwise every block renders normally. Publication strips the private narration script and creator sign-offs from snapshots.
+
+- Additive interactive block types retain schemaVersion 1 and use the existing shared registry/editor/renderer; this preserves historical publication rendering.
+- Calculator formulas use jsep with an allowlisted AST interpreter, earlier-output dependencies and finite-result checks; never execute imported code.
+- Portable imports use strict local-key validation, fresh IDs and an atomic database import function; private production metadata is excluded from ordinary presentation column grants.
+- Private scenario, decision and feedback writes validate current viewer access and revision/block identity in database functions; formal approval additionally requires a separately assigned approver row.
+- Engagement and import request budgets use atomic database counters, not per-worker memory; response/analytics storage is isolated from immutable content.

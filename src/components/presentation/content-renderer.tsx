@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { ResponsiveContainer, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { ArrowUpRight, Image as ImageIcon, Video as VideoIcon, TrendingUp, Info, Target, CheckCircle2, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InteractiveBlock, InteractiveMediaContext, InteractionContext } from "./interactive-blocks";
 import { cueState } from "@/lib/presenterhq/readiness";
 import { safeUrl, approvedVideo, brandingSchema, contrastRatio, type Branding, type Chapter, type ContentBlock } from "@/lib/presenterhq/studio-schema";
 export const MediaContext = createContext<Record<string,string>>({});
@@ -24,8 +25,11 @@ function ChartContent({block}:{block:ContentBlock}) { const c=block.config; cons
 }
 export function BlockView({block}:{block:ContentBlock}) {
   const c=block.config;
+  const media=useContext(MediaContext);
+  const interactions=useContext(InteractionContext);
   let content:ReactNode;
   switch(block.type) {
+    case "calculator": case "diagram": case "initiative_selector": case "roadmap": case "tabs": case "feedback": content=<InteractiveMediaContext value={media}><InteractiveBlock key={block.id+JSON.stringify(block.config)} block={block}/></InteractiveMediaContext>; break;
     case "heading": { const Tag = ["h1","h2","h3","h4"].includes(str(c,"level")) ? str(c,"level") as "h1"|"h2"|"h3"|"h4" : "h2"; content=<Tag>{str(c,"text")}</Tag>; break; }
     case "rich_text": content=<RichContent text={str(c,"text")}/>; break;
     case "image": content=<figure className={`presentation-image aspect-${str(c,"aspect")} fit-${str(c,"fit")}`}><AssetImage assetId={str(c,"assetId")} url={str(c,"url")} alt={str(c,"alt")}/>{str(c,"caption")&&<figcaption>{str(c,"caption")}</figcaption>}</figure>; break;
@@ -40,7 +44,7 @@ export function BlockView({block}:{block:ContentBlock}) {
     case "columns": content=<div className={`presentation-grid cols-${Number(c["columns"]) || 2}`}>{list(c).map((item,i)=><section key={i}><h3>{str(item,"title")}</h3><RichContent text={str(item,"text")}/></section>)}</div>; break;
     case "divider": content=<hr/>; break;
     case "spacer": content=<div style={{height:Math.min(240,Math.max(8,Number(c["height"]) || 40))}}/>; break;
-    case "cta": content=<div className="presentation-cta"><p>{str(c,"text")}</p>{safeUrl(str(c,"url"))?<Button asChild><a href={str(c,"url")} target="_blank" rel="noopener noreferrer">{str(c,"label")}<ArrowUpRight/></a></Button>:<span>{str(c,"label")}</span>}</div>; break;
+    case "cta": content=<div className="presentation-cta"><p>{str(c,"text")}</p>{safeUrl(str(c,"url"))?<Button asChild><a href={str(c,"url")} onClick={()=>interactions.event("cta_clicked",block.id)} target="_blank" rel="noopener noreferrer">{str(c,"label")}<ArrowUpRight/></a></Button>:<span>{str(c,"label")}</span>}</div>; break;
   }
   return <div className={`content-block tone-${block.style.tone} align-${block.style.alignment} size-${block.style.fontSize}`} data-block-type={block.type}>{content}</div>;
 }

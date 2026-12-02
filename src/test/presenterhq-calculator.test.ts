@@ -1,0 +1,20 @@
+import { describe,it,expect } from 'vitest';
+import { calculate,evaluateFormula,parseFormula,validateDependencies } from '@/lib/presenterhq/calculator';
+import { calculatorPreset } from '@/lib/presenterhq/calculator-presets';
+import { createBlock } from '@/lib/presenterhq/block-registry';
+import { blockSchema } from '@/lib/presenterhq/studio-schema';
+describe('Phase 3 calculators',()=>{
+ it('models the requested SaaS defaults without calling remaining revenue profit',()=>{expect(calculate(calculatorPreset('saas')).values).toMatchObject({monthly_revenue:9900,annualized_revenue:118800,modeled_expenses:35640,remaining_revenue:83160});});
+ it('totals the requested marketing categories',()=>{expect(calculate(calculatorPreset('marketing')).values).toMatchObject({monthly_investment:10500,annual_investment:126000});});
+ it('rounds matters upward and calculates collected revenue',()=>{expect(calculate(calculatorPreset('breakeven')).values).toMatchObject({contribution:9000,matters:14,required_revenue:210000});});
+ it('models 480 potential content assets',()=>expect(calculate(calculatorPreset('content')).values['total_assets']).toBe(480));
+ it('uses 30 as thirty percent, not a decimal fraction',()=>expect(evaluateFormula('1000 * expense_percent / 100',{expense_percent:30})).toBe(300));
+ it('supports arithmetic and approved functions',()=>expect(evaluateFormula('min(9, max(2, abs(-3))) + round(2.6) + ceil(1.2) + floor(1.9)',{})).toBe(9));
+ it('handles zero contribution without infinity',()=>{const r=calculate(calculatorPreset('breakeven'),{margin:0});expect(r.errors['matters']).toContain('zero');expect(r.values['matters']).toBeUndefined();});
+ it('rejects circular and undefined dependencies',()=>expect(()=>validateDependencies({inputs:[],outputs:[{key:'a',formula:'b'},{key:'b',formula:'a'}]})).toThrow('circular'));
+ it.each(['globalThis.alert(1)','constructor(1)','x[0]','1 === 1','"text"','1;2'])('rejects executable expression %s',s=>expect(()=>parseFormula(s)).toThrow());
+ it('rejects nonfinite results',()=>expect(()=>evaluateFormula('1e308 * 1e308',{})).toThrow('finite'));
+ it('enforces expression length',()=>expect(()=>parseFormula('1+'.repeat(251)+'1')).toThrow('500'));
+ it('preserves defaults when a viewer changes inputs',()=>{const c=calculatorPreset('saas');calculate(c,{subscribers:200});expect(c.inputs.find(i=>i.key==='subscribers')?.default).toBe(100);});
+ it.each(['calculator','diagram','initiative_selector','roadmap','tabs','feedback'] as const)('validates defaults for %s',type=>expect(blockSchema.safeParse(createBlock(type)).success).toBe(true));
+});

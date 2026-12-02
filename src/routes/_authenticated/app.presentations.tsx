@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { duplicateStudio, publishStudio, unpublishStudio } from "@/lib/presenterhq/studio.functions";
 import { useFoundation, type Foundation } from "@/components/app/foundation-context";
 import { CreateDialog } from "@/components/app/create-dialog";
+import { ImportDialog } from "@/components/presentation/import-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -82,7 +83,7 @@ function Presentations() {
           <h1>Presentations</h1>
           <p className="mt-2 text-sm text-muted-foreground">Create, refine and share your next chapter.</p>
         </div>
-        <CreateDialog kind="presentation" />
+        <div className="flex flex-wrap gap-2"><ImportDialog/><CreateDialog kind="presentation" /></div>
       </div>
       <div className="presentations-tools"><label className="field search-field">
         <span className="flex gap-2 items-center">

@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { interactiveSchemas } from "./interactive-schema";
 
-export const blockTypes = ["heading", "rich_text", "image", "video", "quote", "callout", "kpi", "card_grid", "comparison", "timeline", "chart", "columns", "divider", "spacer", "cta"] as const;
+export const blockTypes = ["heading", "rich_text", "image", "video", "quote", "callout", "kpi", "card_grid", "comparison", "timeline", "chart", "columns", "divider", "spacer", "cta", "calculator", "diagram", "initiative_selector", "roadmap", "tabs", "feedback"] as const;
 export type BlockType = typeof blockTypes[number];
 export const chapterLayouts = ["hero", "editorial", "split", "media", "dashboard", "comparison", "timeline", "summary", "closing", "custom"] as const;
 const text = z.string().max(20000);
@@ -15,6 +16,7 @@ const url = z.string().max(2000).refine(v => !v || safeUrl(v), "Use a safe http 
 const tone = z.enum(["default", "primary", "secondary", "accent", "muted"]);
 const item = z.object({ title: text, text: text, label: text.optional(), value: z.number().finite().optional(), assetId: asset, icon: z.string().max(40).optional() });
 export const configSchemas: Record<BlockType, z.ZodType> = {
+  ...interactiveSchemas,
   heading: z.object({ text, level: z.enum(["h1", "h2", "h3", "h4"]) }),
   rich_text: z.object({ text }),
   image: z.object({ assetId: asset, alt: text, caption: text, aspect: z.enum(["auto", "wide", "square", "portrait"]), fit: z.enum(["cover", "contain"]), url: url.optional() }),

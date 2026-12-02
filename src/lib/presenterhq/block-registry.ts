@@ -1,6 +1,13 @@
 import { Type, AlignLeft, Image, Video, Quote, Info, TrendingUp, LayoutGrid, Table, CalendarDays, ChartColumn, Columns3, Minus, MoveVertical, MousePointer2 } from "lucide-react";
 import { configSchemas, type BlockType, type ContentBlock } from "./studio-schema";
+import { calculatorPreset } from "./calculator-presets";
 export const blockRegistry = {
+  calculator: { name: "Calculator", icon: TrendingUp, defaults: calculatorPreset("saas") },
+  diagram: { name: "Interactive diagram", icon: LayoutGrid, defaults: { title: "Process", description: "", kind: "flow", centralEntity: "", selectedKey: null, nodes: ["Identify","Develop","Implement","Validate","Commercialize","Scale"].map(label=>({key:label.toLowerCase(),label,text:"",icon:""})), edges: ["identify","develop","implement","validate","commercialize"].map((from,i)=>({from,to:["develop","implement","validate","commercialize","scale"][i]??"scale",label:""})) } },
+  initiative_selector: { name: "Initiative selector", icon: MousePointer2, defaults: { title:"Proposed initiatives",description:"",allowApprovals:false,initiatives:[{key:"initiative-1",title:"First initiative",description:"",category:"",priority:"medium",estimatedCost:null,estimatedTimeline:"",owner:"",objective:"",outcome:"",dependencies:[]}] } },
+  roadmap: { name: "Interactive roadmap", icon: CalendarDays, defaults: { title:"Roadmap",description:"",selectedKey:null,periods:[{key:"q1",label:"Q1",title:"Foundation",text:"",initiatives:["Align priorities"],milestones:[]},{key:"q2",label:"Q2",title:"Momentum",text:"",initiatives:["Deliver milestones"],milestones:[]}] } },
+  tabs: { name: "Interactive tabs", icon: Columns3, defaults: { title:"Perspectives",selectedKey:null,tabs:[{key:"current",label:"Current",title:"Current approach",text:"",icon:"",assetId:null,items:[]},{key:"proposed",label:"Proposed",title:"Proposed approach",text:"",icon:"",assetId:null,items:[]}] } },
+  feedback: { name: "Viewer feedback", icon: Info, defaults: { title:"Your perspective",question:"What would you like to clarify?",allowClarification:true } },
   heading: { name: "Heading", icon: Type, defaults: { text: "A clear idea, beautifully told.", level: "h2" } },
   rich_text: { name: "Rich text", icon: AlignLeft, defaults: { text: "Start with your story. Make the important ideas **stand out**." } },
   image: { name: "Image", icon: Image, defaults: { assetId: null, alt: "", caption: "", aspect: "wide", fit: "cover" } },

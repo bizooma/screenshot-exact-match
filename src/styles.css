@@ -11,6 +11,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.interactive-tool, .interactive-diagram, .feedback-block { min-width: 0; }
+.interactive-inputs, .interactive-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-block: 20px; }
+.interactive-result { padding-block: 14px; border-block-start: 2px solid var(--presentation-primary); min-width: 0; }
+.interactive-result span, .interactive-result strong { display: block; overflow-wrap: anywhere; }
+.interactive-result strong { font-size: 26px; font-weight: 700; margin-top: 8px; }
+.interactive-result meter { width: 100%; margin-top: 12px; }
+.interactive-disclaimer { font-size: 12px; color: var(--muted-foreground); margin-block: 16px; }
+.interactive-tabs-list { max-width: 100%; height: auto; flex-wrap: wrap; gap: 4px; margin-block: 16px; }
+.diagram-nodes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-block: 20px; }
+.diagram-nodes button { height: auto; min-height: 48px; white-space: normal; overflow-wrap: anywhere; }
+.diagram-center { border-bottom: 2px solid var(--presentation-primary); padding-block: 16px; text-align: center; }
+.diagram-detail { border-inline-start: 3px solid var(--presentation-primary); padding: 12px 18px; }
+.initiative-list { display: grid; gap: 24px; }
+.initiative-list article { border-bottom: 1px solid var(--presentation-border); padding-bottom: 24px; }
+.initiative-list dl { display: grid; grid-template-columns: minmax(100px,1fr) 2fr; gap: 8px; margin-block: 16px; font-size: 13px; }
+.initiative-list dt { color: var(--muted-foreground); }
+.feedback-submission { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 16px; }
+.interactive-editor .field { text-transform: none; }
+.interactive-save { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+@media (max-width: 600px) { .interactive-inputs, .interactive-results { grid-template-columns: 1fr; } .diagram-nodes { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
 /*
  * Design system definition.
  *
@@ -1182,3 +1203,9 @@
 .readiness-panel li div { display: grid; min-width: 0; }
 .readiness-panel li div span { color: var(--muted-foreground); }
 .readiness-signoff { display: flex; gap: 4px; align-items: center; font-size: 11px; }
+
+.import-validation dl,.import-validation { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:16px; }
+.import-validation dt { color:var(--muted-foreground);font-size:12px; }
+.import-validation dd { font-weight:600;overflow-wrap:anywhere; }
+.production-asset { border-top:1px solid var(--border);padding-block:16px; }
+.player-engagement { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 20px;border-top:1px solid var(--border);font-size:12px; }

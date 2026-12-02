@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { blockRegistry } from "@/lib/presenterhq/block-registry";
 import { configSchemas, type ContentBlock, moveItem } from "@/lib/presenterhq/studio-schema";
 import { MediaPicker, type StudioAsset } from "./media-picker";
+import { InteractiveEditor } from "./interactive-editor";
 type Props={block:ContentBlock;onChange:(block:ContentBlock)=>void;assets:StudioAsset[];organizationId:string;presentationId:string};
 function s(v:unknown){return typeof v==="string"?v:"";}
 export function BlockEditor({block,onChange,assets,organizationId,presentationId}:Props){
@@ -16,6 +17,7 @@ export function BlockEditor({block,onChange,assets,organizationId,presentationId
   const items=Array.isArray(c["items"])?c["items"].filter((x):x is ContentBlock["config"]=>!!x&&typeof x==="object"&&!Array.isArray(x)):[];
   const editItem=(i:number,key:string,value:unknown)=>set("items",items.map((x,j)=>j===i?{...x,[key]:value}:x));
   return <div className="block-properties"><h3>{blockRegistry[block.type].name}</h3>
+    {["calculator","diagram","initiative_selector","roadmap","tabs","feedback"].includes(block.type)&&<InteractiveEditor block={block} onChange={onChange} assets={assets} organizationId={organizationId} presentationId={presentationId}/>}
     {block.type==="heading"&&<>{field("text","Heading")}{select("level","Heading level",["h1","h2","h3","h4"])}</>}
     {block.type==="rich_text"&&<><div className="rich-text-toolbar">{[[Bold,"Bold","**","**"],[Italic,"Italic","_","_"],[Link2,"Link","[","](https://example.com)"],[List,"Bullet list","\n- ",""],[ListOrdered,"Numbered list","\n1. ",""],[Heading2,"Heading","\n## ",""]].map(([Icon,label,before,after])=>{const I=Icon as typeof Bold;return <Button key={String(label)} size="icon" variant="ghost" title={String(label)} aria-label={String(label)} onClick={()=>format(String(before),String(after))}><I/></Button>;})}</div>{field("text","Rich text",true)}</>}
     {block.type==="image"&&<>{media("assetId","Image")}{field("alt","Alternative text")}{field("caption","Caption")}{select("aspect","Aspect ratio",["auto","wide","square","portrait"])}{select("fit","Image fitting",["cover","contain"])}</>}

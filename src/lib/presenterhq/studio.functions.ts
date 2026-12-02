@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { brandingSchema, documentSchema, cloneChapter, type PresentationDocument } from "./studio-schema";
+import { exportPortable, preparePortable } from "./portable";
 import { templateDocument } from "./templates";
 const id = z.string().uuid();
 function checked<T>(result: { data: T; error: { message: string } | null }): T { if (result.error) throw new Error(result.error.message); return result.data; }
@@ -28,7 +29,9 @@ export const saveStudio = createServerFn({ method: "POST" }).middleware([require
 export const publishStudio = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id, version: z.number().int().nonnegative(), visibility: z.enum(["private", "public"]) })).handler(async ({ data, context }) => {
   // Validate the persisted document, not a client-provided publication payload.
   const draft = draftPacket.parse(checked(await context.supabase.rpc("read_presentation_draft", { target: data.id })));
-  for (const c of draft.document.chapters.filter(c => !c.hidden)) for (const b of c.blocks.filter(b => !b.hidden)) {
+  const prepared=checked(await context.supabase.rpc("prepare_production_publication",{target:data.id,doc:JSON.parse(JSON.stringify(draft.document)) as Json}));
+  const publishDocument=documentSchema.parse(prepared);
+  for (const c of publishDocument.chapters.filter(c => !c.hidden)) for (const b of c.blocks.filter(b => !b.hidden)) {
     if (b.type === "image" && !b.config["assetId"]) throw new Error("Choose an image for every image block before publishing.");
     if (b.type === "image" && !String(b.config["alt"] ?? "").trim()) throw new Error("Add alternative text to every image before publishing.");
     if (b.type === "video" && !b.config["assetId"] && !b.config["url"]) throw new Error("Choose a video before publishing.");
@@ -86,8 +89,11 @@ export const duplicateStudio = createServerFn({ method: "POST" }).middleware([re
   const metadata = checked(await context.supabase.from("presentations").select("presentation_type").eq("id",data).single());
   const p = checked(await context.supabase.from("presentations").insert({ organization_id: source.organizationId, workspace_id: source.workspaceId, owner_id: context.userId, title: `${source.document.title.slice(0,190)} (copy)`, presentation_type: metadata?.presentation_type ?? "custom" }).select("id").single());
   if (!p) throw new Error("Unable to duplicate presentation.");
-  const doc = { ...source.document, title: `${source.document.title.slice(0,190)} (copy)`, chapters: source.document.chapters.map(cloneChapter).map((c,i) => ({ ...c, title: source.document.chapters[i]?.title ?? c.title })) };
+  const production=checked(await context.supabase.rpc("read_production_metadata",{target:data}));
+  const imported=preparePortable(JSON.stringify(exportPortable(source.document, production as Parameters<typeof exportPortable>[1])));
+  const doc = { ...imported.document, title: `${source.document.title.slice(0,190)} (copy)`, chapters: source.document.chapters.map((c,i)=>{const mapped=imported.document.chapters[i];if(!mapped)return cloneChapter(c);return {...structuredClone(c),id:mapped.id,blocks:c.blocks.map((b,j)=>({...structuredClone(b),id:mapped.blocks[j]?.id??crypto.randomUUID()})),narration:{...structuredClone(c.narration),cues:mapped.narration.cues}};}) };
   try { checked(await context.supabase.rpc("save_presentation_draft", { target: p.id, expected_version: 0, document: JSON.parse(JSON.stringify(doc)) as Json })); } catch(e) { await context.supabase.from("presentations").delete().eq("id", p.id); throw e; }
+  checked(await context.supabase.rpc("save_production_metadata",{target:p.id,metadata:JSON.parse(JSON.stringify({media:imported.media,usages:imported.usages.map(u=>{const previous=(production as {usages:{mediaKey:string;assetId:string|null}[]}).usages.find(x=>x.mediaKey===u.mediaKey);return previous?.assetId?{...u,assetId:previous.assetId,status:"assigned"}:u;}),notes:imported.notes})) as Json}));
   return p;
 });
 const mediaRequest=z.object({presentationId:id,assetIds:z.array(id).max(100),revisionId:id.optional(),draft:z.boolean().default(false)});

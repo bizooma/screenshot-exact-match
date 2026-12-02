@@ -11,12 +11,12 @@
 - [ ] Commercial launch hardening: rate limits, full mutation auditing, pagination, expanded branding and accessibility audit.
 
 ## Phase 2 — presentation creation and viewing
-- [ ] Extend draft, chapter, revision, template and viewer-access storage without replacing Phase 1.
-- [ ] Shared validated content-block registry, renderer and visual editors.
-- [ ] Three-panel Studio, ordering, autosave/conflicts, branding and preview.
-- [ ] Immutable publication, revision history, public/private player and viewer invitations.
-- [ ] Enhanced presentation management, three starter templates and shared public demo.
-- [ ] Functional, direct-access security, Phase 1 regression and desktop/mobile verification; completion report.
+- [x] Extend draft, chapter, revision, template and viewer-access storage without replacing Phase 1.
+- [x] Shared validated content-block registry, renderer and visual editors.
+- [x] Three-panel Studio, ordering, autosave/conflicts, branding and preview.
+- [x] Immutable publication, revision history, public/private player and viewer invitations.
+- [x] Enhanced presentation management, three starter templates and shared public demo.
+- [x] Functional, direct-access security, Phase 1 regression and desktop/mobile verification; completion report.
 
 ## Later phases (intentionally outside the initial foundation)
 - [ ] Phase 3 Voice, calculators, collaboration and Insights.
@@ -39,3 +39,12 @@
 - [ ] 10 Real-audio narration playback verification.
 - [ ] 11 Enhanced production readiness.
 - [ ] 12–13 Security/regression testing and nine Phase 3 documentation files.
+
+### Phase 3 remaining acceptance gates
+- [ ] Complete strict database parity for all new configurations and expression grammar; new block acceptance is not yet complete.
+- [ ] Verify scenario save/readback, decisions, explicit approvals, replies and revocation end-to-end.
+- [ ] Complete diagram visual modes, presentation/chapter/initiative feedback and approver picker.
+- [ ] Verify placeholder assignment and duplicate-chapter/block mapping; finalize production-note editing/readiness.
+- [ ] Extend Insights completion/time/privacy and public-view tracking; verify event catalog and actual recording.
+- [ ] Real-audio playback/cue tests and all-block mobile/keyboard browser verification.
+- [ ] Final canonical contract, nine documentation files and tested downloadable sample.

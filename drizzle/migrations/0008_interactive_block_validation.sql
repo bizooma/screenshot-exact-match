@@ -1,0 +1,24 @@
+CREATE FUNCTION public.validate_interactive_block(kind text,cfg jsonb) RETURNS void LANGUAGE plpgsql SET search_path=public AS $$ DECLARE items jsonb;item jsonb;keys text[]:=ARRAY[]::text[];expr text;ref text;lim integer;BEGIN
+IF jsonb_typeof(cfg) IS DISTINCT FROM 'object' OR jsonb_typeof(cfg->'title') IS DISTINCT FROM 'string' OR length(cfg->>'title')>200 THEN RAISE EXCEPTION 'Invalid interactive configuration'; END IF;
+IF kind='calculator' THEN
+IF jsonb_typeof(cfg->'inputs') IS DISTINCT FROM 'array' OR jsonb_typeof(cfg->'outputs') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid calculator arrays'; END IF;
+IF jsonb_array_length(cfg->'inputs') NOT BETWEEN 1 AND 20 OR jsonb_array_length(cfg->'outputs') NOT BETWEEN 1 AND 20 THEN RAISE EXCEPTION 'Invalid calculator size'; END IF;
+FOR item IN SELECT value FROM jsonb_array_elements(cfg->'inputs') LOOP
+IF NOT coalesce(item->>'key'~'^[a-z0-9][a-z0-9_]{0,63}$' AND item->>'type' IN('number','currency','percent') AND jsonb_typeof(item->'label')='string' AND jsonb_typeof(item->'default')='number' AND jsonb_typeof(item->'min')='number' AND jsonb_typeof(item->'max')='number' AND jsonb_typeof(item->'step')='number',false) THEN RAISE EXCEPTION 'Invalid input'; END IF;
+IF item->>'key'=ANY(keys) OR (item->>'default')::numeric NOT BETWEEN (item->>'min')::numeric AND (item->>'max')::numeric OR (item->>'step')::numeric<=0 THEN RAISE EXCEPTION 'Invalid input constraints'; END IF;keys:=array_append(keys,item->>'key');END LOOP;
+FOR item IN SELECT value FROM jsonb_array_elements(cfg->'outputs') LOOP
+IF NOT coalesce(item->>'key'~'^[a-z0-9][a-z0-9_]{0,63}$' AND item->>'format' IN('number','currency','percent'),false) OR item->>'key'=ANY(keys) THEN RAISE EXCEPTION 'Invalid output'; END IF;
+expr:=item->>'formula';IF expr IS NULL OR length(expr) NOT BETWEEN 1 AND 500 OR expr !~ '^[a-z0-9_.,+*/()[:space:]-]+$' OR expr~'(\.\.|[;,]|\[|\])' THEN RAISE EXCEPTION 'Unsafe formula';END IF;
+FOR ref IN SELECT m[1] FROM regexp_matches(expr,'([a-z][a-z0-9_]*)','g') m LOOP IF NOT ref=ANY(keys) AND ref NOT IN('min','max','round','ceil','floor','abs') AND ref !~ '^e[0-9]*$' THEN RAISE EXCEPTION 'Undefined or circular reference'; END IF;END LOOP;
+IF length(expr)-length(replace(expr,'(',''))<>length(expr)-length(replace(expr,')','')) OR length(expr)-length(replace(expr,'(',''))>20 THEN RAISE EXCEPTION 'Invalid formula complexity'; END IF;keys:=array_append(keys,item->>'key');END LOOP;
+ELSIF kind='feedback' THEN IF jsonb_typeof(cfg->'question') IS DISTINCT FROM 'string' OR length(cfg->>'question')>20000 THEN RAISE EXCEPTION 'Invalid feedback'; END IF;
+ELSE
+items:=CASE kind WHEN 'diagram' THEN cfg->'nodes' WHEN 'roadmap' THEN cfg->'periods' WHEN 'tabs' THEN cfg->'tabs' WHEN 'initiative_selector' THEN cfg->'initiatives' END;
+lim:=CASE kind WHEN 'tabs' THEN 20 WHEN 'roadmap' THEN 30 ELSE 50 END;
+IF jsonb_typeof(items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid items';END IF;IF jsonb_array_length(items) NOT BETWEEN 1 AND lim THEN RAISE EXCEPTION 'Invalid item count'; END IF;
+FOR item IN SELECT value FROM jsonb_array_elements(items) LOOP IF NOT coalesce(item->>'key'~'^[a-z0-9][a-z0-9_-]{0,63}$',false) OR item->>'key'=ANY(keys) THEN RAISE EXCEPTION 'Duplicate or invalid item key'; END IF; keys:=array_append(keys,item->>'key'); END LOOP;
+IF cfg->>'selectedKey' IS NOT NULL AND NOT (cfg->>'selectedKey'=ANY(keys)) THEN RAISE EXCEPTION 'Invalid selected key';END IF;
+IF kind='diagram' THEN IF NOT coalesce(cfg->>'kind' IN('ecosystem','flow','hierarchy','cycle','journey','venn'),false) THEN RAISE EXCEPTION 'Invalid diagram mode'; END IF; IF cfg ? 'edges' THEN IF jsonb_typeof(cfg->'edges') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid edges'; END IF; IF jsonb_array_length(cfg->'edges')>100 THEN RAISE EXCEPTION 'Too many edges'; END IF; FOR item IN SELECT value FROM jsonb_array_elements(cfg->'edges') LOOP IF NOT coalesce(item->>'from'=ANY(keys) AND item->>'to'=ANY(keys),false) THEN RAISE EXCEPTION 'Invalid edge reference'; END IF; END LOOP; END IF; END IF;
+END IF; END $$;
+REVOKE ALL ON FUNCTION public.validate_interactive_block(text,jsonb) FROM public,anon;GRANT EXECUTE ON FUNCTION public.validate_interactive_block(text,jsonb) TO authenticated,service_role;
+DO $$ DECLARE s text; BEGIN SELECT pg_get_functiondef('public.validate_presentation_document(jsonb)'::regprocedure) INTO s; s:=replace(s,$find$'cta')$find$,$replacement$'cta','calculator','diagram','initiative_selector','roadmap','tabs','feedback')$replacement$); s:=replace(s,'END LOOP; END LOOP; END','IF b->>''type'' IN(''calculator'',''diagram'',''initiative_selector'',''roadmap'',''tabs'',''feedback'') THEN PERFORM public.validate_interactive_block(b->>''type'',cfg); END IF; END LOOP; END LOOP; END'); EXECUTE s; END $$;
