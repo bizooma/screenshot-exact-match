@@ -33,15 +33,26 @@ export const configSchemas: Record<BlockType, z.ZodType> = {
   spacer: z.object({ height: z.number().int().min(8).max(240) }),
   cta: z.object({ label: text, text, url }),
 };
+export const presentSettingsSchema = z.object({
+  composition: z.enum(["left", "center"]).optional(),
+  overlay: z.number().finite().min(0).max(1).optional(),
+  headline: z.string().max(500).optional(), eyebrow: z.string().max(500).optional(),
+  tagline: z.string().max(2000).optional(), footerCredit: z.string().max(500).optional(),
+  showTitle: z.boolean().optional(), showSubtitle: z.boolean().optional(),
+  showSummary: z.boolean().optional(), showSupporting: z.boolean().optional(), showLogo: z.boolean().optional(),
+}).strict();
+export const viewingModeSchema = z.enum(["both", "explore", "present"]);
 export const brandingSchema = z.object({
   theme: z.enum(["light", "dark"]).optional(),
   primary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), secondary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), text: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   font: z.enum(["Inter", "Georgia", "Arial"]).optional(), headingStyle: z.enum(["regular", "bold"]).optional(), radius: z.number().min(0).max(24).optional(), logoAssetId: asset,
+  present: presentSettingsSchema.optional(),
 });
 export type Branding = z.infer<typeof brandingSchema>;
 export const blockSchema = z.object({
   id: z.string().uuid(), type: z.enum(blockTypes), schemaVersion: z.literal(1), hidden: z.boolean().default(false),
+  viewingMode: viewingModeSchema.optional(), scene: z.number().int().min(1).max(100).optional(),
   column: z.number().int().min(0).max(2).nullable().default(null),
   style: z.object({ tone: tone.default("default"), alignment: z.enum(["left", "center", "right"]).default("left"), fontSize: z.enum(["small", "normal", "large"]).default("normal") }).default({ tone: "default", alignment: "left", fontSize: "normal" }),
   config: z.record(z.string(), z.json()),

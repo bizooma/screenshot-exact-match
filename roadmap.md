@@ -1,4 +1,9 @@
 # PresenterHQ roadmap
+## Cinematic Present mode
+- [x] Add backward-compatible hero settings, mode visibility and chapter scenes using existing JSON storage.
+- [x] Add creator controls and shared cinematic rendering while preserving Explore and narration.
+- [x] Preserve 162 baseline tests (171 total passing), verify saved configuration and responsive browser flows, deliver comparison screenshots.
+
 - [x] Review complete specification and record phased implementation plan.
 - [x] Phase 1 public website and illustrative product demonstration.
 - [x] Phase 1 accounts and owner-only profiles; email confirmation remains enabled.

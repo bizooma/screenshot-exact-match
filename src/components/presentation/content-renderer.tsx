@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { InteractiveBlock, InteractiveMediaContext, InteractionContext } from "./interactive-blocks";
 import { cueState } from "@/lib/presenterhq/readiness";
 import { safeUrl, approvedVideo, brandingSchema, contrastRatio, type Branding, type Chapter, type ContentBlock } from "@/lib/presenterhq/studio-schema";
+import { visibleInMode } from "@/lib/presenterhq/present-scenes";
 
 export const ProductionPlaceholderContext = createContext<Record<string, string>>({});
 export const MediaContext = createContext<Record<string, string>>({});
@@ -108,6 +109,6 @@ export function ChapterCanvas({ chapter, branding, selectedBlock, onSelect, show
   return <article className={`presentation-surface chapter-canvas layout-${chapter.layout}`} data-theme={brand.theme ?? "light"} style={presentationStyle(brand)}>
     {background && <img className="chapter-background" src={background} alt="" />}
     <div className="chapter-inner"><header className="chapter-heading"><span className="chapter-kicker">{chapter.summary}</span><h1>{chapter.title}</h1>{chapter.subtitle && <p>{chapter.subtitle}</p>}</header>
-      <div className={`chapter-blocks ${["dashboard", "split", "comparison"].includes(chapter.layout) ? "chapter-block-grid" : ""}`}>{chapter.blocks.filter(b => showHidden || !b.hidden).map((block, i) => { const node = <div key={block.id} className={`canvas-block ${onSelect ? "editable-block" : ""} ${block.hidden ? "is-hidden" : ""}`} data-selected={selectedBlock === block.id} data-column={block.column ?? "auto"} data-sync={cueState(sync.cues, block.id, sync.time, sync.active)} onClick={onSelect ? () => onSelect(block.id) : undefined} onKeyDown={onSelect ? (e) => { if (e.key === "Enter") onSelect(block.id); } : undefined} role={onSelect ? "group" : undefined} tabIndex={onSelect ? 0 : undefined} aria-label={onSelect ? `Select ${block.type.replace("_", " ")} block` : undefined}><BlockView block={block} />{blockTools?.(block, i)}</div>; return wrapBlock ? wrapBlock(node, block, i) : node; })}</div></div>
+      <div className={`chapter-blocks ${["dashboard", "split", "comparison"].includes(chapter.layout) ? "chapter-block-grid" : ""}`}>{chapter.blocks.filter(b => showHidden || visibleInMode(b, "explore")).map((block, i) => { const node = <div key={block.id} className={`canvas-block ${onSelect ? "editable-block" : ""} ${block.hidden ? "is-hidden" : ""}`} data-selected={selectedBlock === block.id} data-column={block.column ?? "auto"} data-sync={cueState(sync.cues, block.id, sync.time, sync.active)} onClick={onSelect ? () => onSelect(block.id) : undefined} onKeyDown={onSelect ? (e) => { if (e.key === "Enter") onSelect(block.id); } : undefined} role={onSelect ? "group" : undefined} tabIndex={onSelect ? 0 : undefined} aria-label={onSelect ? `Select ${block.type.replace("_", " ")} block` : undefined}><BlockView block={block} />{blockTools?.(block, i)}</div>; return wrapBlock ? wrapBlock(node, block, i) : node; })}</div></div>
   </article>;
 }

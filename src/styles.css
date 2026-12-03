@@ -1294,3 +1294,34 @@
 .diagram-map-node { position: absolute; transform: translate(-50%,-50%); max-width: 28%; width: 150px; min-height: 48px; height: auto; white-space: normal; overflow-wrap: anywhere; font-size: 13px; padding: 8px; }
 .diagram-central-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); max-width: 28%; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
 @media(max-width:600px) { .diagram-map-node { font-size: 11px; padding: 5px; max-width: 29%; } .diagram-central-label { font-size: 12px; } }
+
+/* Present is a viewport-stage, not the Explore document with its outline removed. */
+:root { --cinematic-scrim: oklch(0 0 0); --cinematic-ink: oklch(.99 0 0); --cinematic-soft-ink: oklch(.92 0 0); --cinematic-text-shadow: 0 2px 10px oklch(0 0 0 / .9); }
+.presentation-mode .player-main { overflow: hidden; }
+.cinematic-stage, .cinematic-scene-slot { height: 100%; min-height: 0; }
+.cinematic-scene-slot[hidden] { display: none; }
+.cinematic-scene { position: relative; isolation: isolate; height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; animation: cinematic-arrival .35s ease-out; }
+.cinematic-hero { background: var(--hero); color: var(--cinematic-ink); }
+.cinematic-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.cinematic-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--cinematic-scrim); opacity: var(--cinematic-overlay, .65); }
+.cinematic-composition { width: min(1140px, 100%); padding: 48px 64px; margin: auto; text-align: left; text-shadow: var(--cinematic-text-shadow); overflow-wrap: anywhere; }
+.cinematic-scene[data-composition="center"] .cinematic-composition { text-align: center; }
+.cinematic-composition h1 { font-size: 72px; line-height: 1.08; font-weight: var(--presentation-heading-weight); max-width: 100%; }
+.cinematic-logo { display: block; max-width: 180px; max-height: 70px; object-fit: contain; margin-bottom: 28px; }
+.cinematic-scene[data-composition="center"] .cinematic-logo { margin-inline: auto; }
+.cinematic-eyebrow { font-size: 13px; font-weight: 700; text-transform: uppercase; margin-bottom: 18px; }
+.cinematic-summary { color: var(--cinematic-soft-ink); font-size: 14px; line-height: 1.6; margin-bottom: 22px; max-width: 900px; }
+.cinematic-subtitle, .cinematic-tagline { font-size: 20px; line-height: 1.6; margin-top: 24px; max-width: 800px; color: var(--cinematic-soft-ink); }
+.cinematic-scene[data-composition="center"] :is(.cinematic-summary,.cinematic-subtitle,.cinematic-tagline) { margin-inline: auto; }
+.cinematic-credit { font-size: 12px; margin-top: 40px; color: var(--cinematic-soft-ink); }
+.cinematic-content-inner { width: min(1080px,100%); padding: 32px 48px; margin: auto; min-width: 0; }
+.cinematic-content-title { font-size: 18px; color: var(--player-ui-muted); margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--player-ui-border); overflow-wrap: anywhere; }
+.cinematic-blocks { display: grid; gap: 28px; min-width: 0; }
+.cinematic-content .content-block > h1 { font-size: 56px; line-height: 1.15; }
+.scene-position { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--player-ui-text); white-space: nowrap; }
+.scene-position select { max-width: 120px; background: var(--presentation-background); color: var(--player-ui-text); border: 1px solid var(--player-ui-border); padding: 8px; border-radius: 4px; }
+.scene-position select:focus-visible { outline: 2px solid var(--player-ui-accent); }
+@keyframes cinematic-arrival { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width: 1000px) { .cinematic-composition { padding: 36px; } .cinematic-composition h1 { font-size: 56px; } }
+@media(max-width: 640px) { .cinematic-composition { padding: 30px 24px; } .cinematic-composition h1 { font-size: 38px; } .cinematic-subtitle,.cinematic-tagline { font-size: 16px; margin-top: 18px; } .cinematic-content-inner { padding: 24px; } .cinematic-content .content-block > h1 { font-size: 32px; } .cinematic-summary { font-size: 12px; } .cinematic-credit { margin-top: 24px; } .presentation-mode .player-footer { flex-wrap: wrap; height: auto; padding-block: 10px; gap: 8px; } .presentation-mode .player-footer progress { min-width: 40px; } .scene-position { margin-left: auto; } }
+@media(prefers-reduced-motion: reduce) { .cinematic-scene { animation: none; } }

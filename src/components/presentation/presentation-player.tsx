@@ -15,6 +15,8 @@ import { getProductionMetadata } from "@/lib/presenterhq/portable.functions";
 import { playerChromeStyle } from "@/lib/presenterhq/player-ui";
 import { ScopedFeedback } from "./scoped-feedback";
 import { InteractionContext, type InteractionServices } from "./interactive-blocks";
+import { CinematicScene } from "./cinematic-scene";
+import { chapterScenes } from "@/lib/presenterhq/present-scenes";
 
 export function PresentationPlayer({ document: doc, id = "", revisionId, preview = false, publicView = false, compact = false, organizationBranding = {}, mediaUrls = {}, onExit }: { document: PresentationDocument; id?: string; revisionId?: string; preview?: boolean; publicView?: boolean; compact?: boolean; organizationBranding?: Branding; mediaUrls?: Record<string, string>; onExit?: () => void }) {
   const accessFn = useServerFn(viewerInteractionAccess), scenarioFn = useServerFn(saveScenario), listFn = useServerFn(listScenarios), decisionFn = useServerFn(submitDecision), feedbackFn = useServerFn(submitFeedback), ownFeedbackFn = useServerFn(listOwnFeedback), eventFn = useServerFn(recordEngagement), decisionsFn = useServerFn(listOwnDecisions);
@@ -49,9 +51,16 @@ export function PresentationPlayer({ document: doc, id = "", revisionId, preview
   };
 
   const [index, setIndex] = useState(0), [sidebar, setSidebar] = useState(true), [mode, setMode] = useState<"explore" | "present">("explore"), [fullscreen, setFullscreen] = useState(false);
+  const [sceneIndex, setSceneIndex] = useState(0);
   const [showChapterDescriptions, setShowChapterDescriptions] = useState(false), [showUnfinished, setShowUnfinished] = useState(false);
   const root = useRef<HTMLDivElement>(null), main = useRef<HTMLElement>(null);
   const chapters = doc.chapters.filter(c => !c.hidden); const chapter = chapters[Math.min(index, chapters.length - 1)]; const brand = { ...organizationBranding, ...doc.branding, ...chapter?.branding };
+  const scenes = chapter ? chapterScenes(chapter, brand) : [[]];
+  const currentScene = Math.min(sceneIndex, scenes.length - 1);
+  function advance(direction: number) {
+    if (mode === "present" && currentScene + direction >= 0 && currentScene + direction < scenes.length) setSceneIndex(currentScene + direction);
+    else { setIndex(i => Math.max(0, Math.min(chapters.length - 1, i + direction))); setSceneIndex(mode === "present" && direction < 0 ? 100 : 0); }
+  }
 
   useEffect(() => {
     engaged.current = 0;
@@ -61,20 +70,30 @@ export function PresentationPlayer({ document: doc, id = "", revisionId, preview
   }, [chapter?.id, tracking, access?.authorized]);
 
   const [sync, setSync] = useState({ active: false, time: 0 }); const onSync = useCallback((s: { active: boolean; time: number }) => setSync(s), []);
+  const lastCue = useRef("");
+  useEffect(() => { setSync({ active: false, time: 0 }); lastCue.current = ""; }, [chapter?.id]);
+  useEffect(() => {
+    if (mode !== "present" || !sync.active || !chapter?.narration.syncEnabled) { lastCue.current = ""; return; }
+    const cue = [...chapter.narration.cues].filter(c => c.time <= sync.time).sort((a, b) => b.time - a.time)[0];
+    if (!cue || lastCue.current === cue.id) return;
+    lastCue.current = cue.id;
+    const target = scenes.findIndex(blocks => blocks.some(b => b.id === cue.blockId));
+    if (target >= 0) setSceneIndex(target);
+  }, [mode, sync.active, sync.time, chapter, scenes]);
   const media = usePresentationMedia({ id, value: { chapter, branding: brand }, draft: preview, publicView, ...(revisionId ? { revisionId } : {}) });
-  useEffect(() => { main.current?.scrollTo({ top: 0, behavior: "instant" }); }, [index]);
+  useEffect(() => { main.current?.scrollTo({ top: 0, behavior: "instant" }); }, [index, currentScene, mode]);
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLElement && (target.matches("input,textarea,select,button,video") || target.isContentEditable)) return;
       if (!root.current?.contains(document.activeElement) && compact) return;
-      if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); setIndex(i => Math.min(chapters.length - 1, i + 1)); }
-      else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); setIndex(i => Math.max(0, i - 1)); }
-      else if (event.key === "Home") { event.preventDefault(); setIndex(0); }
-      else if (event.key === "End") { event.preventDefault(); setIndex(chapters.length - 1); }
+      if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); advance(1); }
+      else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); advance(-1); }
+      else if (event.key === "Home") { event.preventDefault(); setIndex(0); setSceneIndex(0); }
+      else if (event.key === "End") { event.preventDefault(); setIndex(chapters.length - 1); setSceneIndex(0); }
     };
     window.addEventListener("keydown", listener); return () => window.removeEventListener("keydown", listener);
-  }, [chapters.length, compact]);
+  }, [chapters.length, compact, mode, currentScene, scenes.length]);
   useEffect(() => { const listener = () => setFullscreen(!!window.document.fullscreenElement); window.document.addEventListener("fullscreenchange", listener); return () => window.document.removeEventListener("fullscreenchange", listener); }, []);
 
   async function toggleFullscreen() {
@@ -90,8 +109,8 @@ export function PresentationPlayer({ document: doc, id = "", revisionId, preview
       <div className="player-identity">{brand.logoAssetId && <AssetImage assetId={brand.logoAssetId} alt={`${doc.title} logo`} />}<div><strong>{doc.title}</strong><span>{preview ? "Draft preview" : compact ? "Fictional demonstration" : "Published presentation"}</span></div></div>
       <div className="player-controls">
         <div className="player-modes" role="group" aria-label="Viewing mode">
-          <Button variant="ghost" size="sm" data-active={mode === "explore"} aria-pressed={mode === "explore"} onClick={() => { setMode("explore"); setSidebar(true); }}><Compass /><span>Explore</span></Button>
-          <Button variant="ghost" size="sm" data-active={mode === "present"} aria-pressed={mode === "present"} onClick={() => { setMode("present"); setSidebar(false); }}><Presentation /><span>Present</span></Button>
+          <Button variant="ghost" size="sm" aria-label="Explore" title="Explore" data-active={mode === "explore"} aria-pressed={mode === "explore"} onClick={() => { setMode("explore"); setSidebar(true); }}><Compass /><span>Explore</span></Button>
+          <Button variant="ghost" size="sm" aria-label="Present" title="Present" data-active={mode === "present"} aria-pressed={mode === "present"} onClick={() => { setMode("present"); setSidebar(false); setSceneIndex(0); }}><Presentation /><span>Present</span></Button>
         </div>
         {preview && <Button className="player-preview-toggle" variant="ghost" size="sm" data-active={showUnfinished} aria-pressed={showUnfinished} onClick={() => setShowUnfinished(value => !value)}>{showUnfinished ? <EyeOff /> : <Eye />}<span>{showUnfinished ? "Hide unfinished assets" : "Show unfinished assets"}</span></Button>}
         <Button variant="ghost" size="icon" title={sidebar ? "Hide chapters" : "Show chapters"} aria-label={sidebar ? "Hide chapters" : "Show chapters"} onClick={() => setSidebar(!sidebar)}>{sidebar ? <PanelLeftClose /> : <PanelLeftOpen />}</Button>
@@ -105,14 +124,15 @@ export function PresentationPlayer({ document: doc, id = "", revisionId, preview
         {mode === "explore" && <Button className="player-summary-toggle" variant="ghost" size="sm" aria-pressed={showChapterDescriptions} onClick={() => setShowChapterDescriptions(value => !value)}>{showChapterDescriptions ? <ChevronUp /> : <ChevronDown />}{showChapterDescriptions ? "Hide chapter descriptions" : "Show chapter descriptions"}</Button>}
         {chapters.map((c, i) => <Button key={c.id} variant="ghost" className="player-chapter" data-active={i === index} aria-current={i === index ? "step" : undefined} onClick={() => { setIndex(i); if (window.innerWidth < 700) setSidebar(false); }}><span>{(i + 1).toString().padStart(2, "0")}</span><div><strong>{c.title}</strong>{mode === "explore" && showChapterDescriptions && c.summary && <p>{c.summary}</p>}</div></Button>)}
       </aside>
-      <main className="player-main" ref={main} aria-live="polite" tabIndex={-1}>{chapter ? <NarrationSyncContext value={{ ...sync, cues: chapter.narration?.syncEnabled ? chapter.narration.cues : [] }}><ChapterCanvas key={chapter.id} chapter={chapter} branding={brand} /></NarrationSyncContext> : <div className="empty-state"><Presentation /><h2>No visible chapters yet.</h2></div>}{media.isError && <p role="alert" className="text-destructive p-4">Some media could not be loaded. <Button variant="outline" size="sm" onClick={() => void media.refetch()}>Retry media</Button></p>}</main>
+      <main className="player-main" ref={main} aria-live="polite" tabIndex={-1}>{chapter ? <NarrationSyncContext value={{ ...sync, cues: chapter.narration?.syncEnabled ? chapter.narration.cues : [] }}>{mode === "explore" ? <ChapterCanvas key={chapter.id} chapter={chapter} branding={brand} /> : <div className="cinematic-stage" key={chapter.id}>{scenes.map((blocks, i) => <div className="cinematic-scene-slot" key={i} hidden={i !== currentScene}><CinematicScene chapter={chapter} branding={brand} blocks={blocks} hero={i === 0} /></div>)}</div>}</NarrationSyncContext> : <div className="empty-state"><Presentation /><h2>No visible chapters yet.</h2></div>}{media.isError && <p role="alert" className="text-destructive p-4">Some media could not be loaded. <Button variant="outline" size="sm" onClick={() => void media.refetch()}>Retry media</Button></p>}</main>
     </div>
     {chapter && <NarrationPlayer key={chapter.id} narration={chapter.narration} onSync={onSync} onEvent={name => { void track(name, undefined, chapter.id)?.catch(() => {}); }} />}
     {!preview && !compact && access?.authorized && <div className="player-engagement"><label className="property-toggle"><input type="checkbox" checked={tracking} onChange={e => { setTracking(e.target.checked); if (e.target.checked) { setCompleted([]); engaged.current = 0; } }} />Share viewing activity with the presentation creator</label>{chapter && <Button variant="outline" size="sm" disabled={completed.includes(chapter.id)} onClick={async () => { if (engaged.current < 10000 && tracking) { toast.error("Review this chapter for at least ten seconds before marking it complete."); return; } try { await track("chapter_completed", undefined, chapter.id, Math.min(3600000, engaged.current)); if (chapters.every(c => c.id === chapter.id || completed.includes(c.id))) await track("presentation_completed"); setCompleted(x => [...x, chapter.id]); } catch { toast.error("Completion could not be recorded. Please try again."); } }}>Mark chapter complete</Button>}{chapters.some(c => c.blocks.some(b => b.type === "feedback")) && <ScopedFeedback chapters={chapters} chapterId={chapter?.id ?? ""} />}</div>}
     <footer className="player-footer">
       <div className="player-progress-label"><strong>{String(index + 1).padStart(2, "0")}</strong><span> / {String(chapters.length).padStart(2, "0")}</span><span className="player-current-title">{chapter?.title}</span></div>
       <progress value={chapters.length ? index + 1 : 0} max={chapters.length || 1} aria-label={`Chapter ${chapters.length ? index + 1 : 0} of ${chapters.length}`} />
-      <div className="player-navigation" role="group" aria-label="Chapter navigation"><Button variant="ghost" size="icon" aria-label={compact ? "Previous demo chapter" : "Previous chapter"} title="Previous chapter" disabled={index === 0} onClick={() => setIndex(i => i - 1)}><ArrowLeft /></Button><Button variant="ghost" size="icon" aria-label={compact ? "Next demo chapter" : "Next chapter"} title="Next chapter" disabled={index >= chapters.length - 1} onClick={() => setIndex(i => i + 1)}><ArrowRight /></Button></div>
+      {mode === "present" && chapter && <label className="scene-position">Scene<select aria-label="Presentation scene" value={currentScene} onChange={e => setSceneIndex(Number(e.target.value))}>{scenes.map((_, i) => <option key={i} value={i}>{i + 1} / {scenes.length}{i === 0 ? " · Hero" : ""}</option>)}</select></label>}
+      <div className="player-navigation" role="group" aria-label={mode === "present" ? "Scene navigation" : "Chapter navigation"}><Button variant="ghost" size="icon" aria-label={mode === "present" ? "Previous scene" : compact ? "Previous demo chapter" : "Previous chapter"} title={mode === "present" ? "Previous scene" : "Previous chapter"} disabled={index === 0 && (mode === "explore" || currentScene === 0)} onClick={() => advance(-1)}><ArrowLeft /></Button><Button variant="ghost" size="icon" aria-label={mode === "present" ? "Next scene" : compact ? "Next demo chapter" : "Next chapter"} title={mode === "present" ? "Next scene" : "Next chapter"} disabled={index >= chapters.length - 1 && (mode === "explore" || currentScene >= scenes.length - 1)} onClick={() => advance(1)}><ArrowRight /></Button></div>
     </footer>
   </div></MediaContext></UnfinishedMediaContext></ProductionPlaceholderContext></InteractionContext>;
 }

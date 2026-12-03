@@ -51,3 +51,4 @@ use the editor.
 - Published players receive the resolved revision ID from the loaded packet even without a historical-revision query; response writes and activity events must bind to the current immutable revision.
 - Draft copy operations send fresh identifier mappings to one atomic save function so production requirements follow copied content without mutating revision snapshots.
 - Studio's viewport grid uses a zero-minimum row and shrinkable panel bodies; insertion scrolling targets only the owning panel so editing cannot move other panels or the page.
+- Cinematic settings live in existing branding JSON (`present`), and block mode/scene fields remain optional; a shared scene planner and block renderer preserve portable contracts, historical revisions and schemaVersion 1 without database changes.
