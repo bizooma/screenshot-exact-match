@@ -99,6 +99,7 @@ function Media() {
         const row = await register({
           data: { organization_id: organizationId, filename: file.name, storage_path: path, mime_type: type, file_size: file.size, asset_type },
         });
+        if (!row) throw new Error("Upload could not be registered.");
         return { id: row.id, filename: file.name, asset_type };
       } catch (e) {
         await supabase.storage.from("presenterhq-media").remove([path]);

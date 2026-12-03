@@ -64,10 +64,11 @@
 - [ ] macOS Chrome and native browser zoom verification — unavailable in the Linux Chromium test environment.
 
 ## Production workflow and client delivery
-- [ ] Intelligent media matching: filename matches against production lists, batch upload and confirmed batch assignment.
-- [ ] Narration production dashboard with durations, filters, preview and replacement.
-- [ ] Visual narration synchronization timeline (mark, edit, delete, preview cues).
-- [ ] Optional Watch mode with continuous narration, auto-advance controls and interaction pause.
-- [ ] Optional branded welcome screen configured per presentation.
-- [ ] Printable presentation export (save as PDF from the browser).
-- [ ] Tests, browser verification with fictional content, report; BridgeTRUST content untouched.
+- [x] Intelligent media matching: filename matches against production lists, batch upload and confirmed batch assignment.
+- [x] Narration production dashboard with durations, filters, preview and replacement.
+- [x] Visual narration synchronization timeline (mark, edit, delete, preview cues).
+- [x] Optional Watch mode with continuous narration, auto-advance controls and interaction pause.
+- [x] Optional branded welcome screen configured per presentation.
+- [x] Printable presentation export (save as PDF from the browser).
+- [x] 192 automated tests passing; BridgeTRUST content untouched.
+- [ ] Signed-in browser walkthrough of Watch, welcome and print with real recordings.
