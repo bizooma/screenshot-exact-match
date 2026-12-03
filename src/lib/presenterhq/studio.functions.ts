@@ -100,7 +100,11 @@ const pathsSchema=z.array(z.object({id,path:z.string()}));
 export const getPrivateMediaUrls=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).inputValidator(mediaRequest).handler(async({data,context})=>{
   let paths:{id:string;path:string}[];
   if(data.draft){const p=draftPacket.parse(checked(await context.supabase.rpc("read_presentation_draft",{target:data.presentationId})));paths=(checked(await context.supabase.from("media_assets").select("id,storage_path").eq("organization_id",p.organizationId).in("id",data.assetIds).limit(100))??[]).map(a=>({id:a.id,path:a.storage_path}));}
-  else paths=pathsSchema.parse(checked(await context.supabase.rpc("read_presentation_asset_paths",{target:data.presentationId,assets:data.assetIds,...(data.revisionId?{historical_revision:data.revisionId}:{})})));
+  else{
+    // Invited viewers may read only the current revision; the player always sends its resolved revision ID, so fall back to the current-revision read when the historical (editor-only) read is refused.
+    const historical=data.revisionId?await context.supabase.rpc("read_presentation_asset_paths",{target:data.presentationId,assets:data.assetIds,historical_revision:data.revisionId}):null;
+    paths=pathsSchema.parse(historical&&!historical.error?historical.data:checked(await context.supabase.rpc("read_presentation_asset_paths",{target:data.presentationId,assets:data.assetIds})));
+  }
   if(!paths.length)return {};
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
   const signed=checked(await supabaseAdmin.storage.from("presenterhq-media").createSignedUrls(paths.map(p=>p.path),300));const result:Record<string,string>={};
