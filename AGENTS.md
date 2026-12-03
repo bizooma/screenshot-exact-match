@@ -50,3 +50,4 @@ use the editor.
 - Engagement ingestion uses explicit authenticated viewer sessions, ordered event delivery and database-scoped completion checks; anonymous telemetry is disabled because caller-selected session IDs cannot enforce an abuse budget.
 - Published players receive the resolved revision ID from the loaded packet even without a historical-revision query; response writes and activity events must bind to the current immutable revision.
 - Draft copy operations send fresh identifier mappings to one atomic save function so production requirements follow copied content without mutating revision snapshots.
+- Studio's viewport grid uses a zero-minimum row and shrinkable panel bodies; insertion scrolling targets only the owning panel so editing cannot move other panels or the page.

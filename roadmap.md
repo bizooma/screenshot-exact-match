@@ -49,3 +49,11 @@
 - [x] Optional unfinished media hidden in clean creator preview, with a preview-only override.
 - [x] Stronger chapter progress and previous/next navigation controls.
 - [x] 158 regression tests and desktop/mobile player verification; no content, schema or revision changes.
+
+## Shared Studio scrolling fix
+- [x] Constrain the three Studio panels to independently scroll below the fixed toolbar.
+- [x] Reveal inserted blocks, preserve property-edit scroll position and verify scrolling drag-and-drop.
+- [x] Reuse accessible summary contrast without changing stored branding or content.
+- [x] Verify a 16-chapter / 20-block browser-only fixture at eight desktop/zoom-equivalent configurations; all 158 existing tests plus four new tests pass.
+- [x] Report root cause and actual browser coverage in docs/presenterhq-studio-scrolling-verification.md.
+- [ ] macOS Chrome and native browser zoom verification — unavailable in the Linux Chromium test environment.
