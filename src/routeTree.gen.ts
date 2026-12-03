@@ -36,6 +36,7 @@ import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAppTeamRouteImport } from './routes/_authenticated/app.team'
 import { Route as AuthenticatedAppWorkspacesRouteImport } from './routes/_authenticated/app.workspaces'
 import { Route as AuthenticatedPreviewPresentationIdRouteImport } from './routes/_authenticated/preview.$presentationId'
+import { Route as AuthenticatedPrintPresentationIdRouteImport } from './routes/_authenticated/print.$presentationId'
 import { Route as AuthenticatedStudioPresentationIdRouteImport } from './routes/_authenticated/studio.$presentationId'
 import { Route as AuthenticatedViewPresentationIdRouteImport } from './routes/_authenticated/view.$presentationId'
 
@@ -179,6 +180,12 @@ const AuthenticatedPreviewPresentationIdRoute =
     path: '/preview/$presentationId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPrintPresentationIdRoute =
+  AuthenticatedPrintPresentationIdRouteImport.update({
+    id: '/print/$presentationId',
+    path: '/print/$presentationId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStudioPresentationIdRoute =
   AuthenticatedStudioPresentationIdRouteImport.update({
     id: '/studio/$presentationId',
@@ -218,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/app/team': typeof AuthenticatedAppTeamRoute
   '/app/workspaces': typeof AuthenticatedAppWorkspacesRoute
   '/preview/$presentationId': typeof AuthenticatedPreviewPresentationIdRoute
+  '/print/$presentationId': typeof AuthenticatedPrintPresentationIdRoute
   '/studio/$presentationId': typeof AuthenticatedStudioPresentationIdRoute
   '/view/$presentationId': typeof AuthenticatedViewPresentationIdRoute
   '/app/': typeof AuthenticatedAppIndexRoute
@@ -247,6 +255,7 @@ export interface FileRoutesByTo {
   '/app/team': typeof AuthenticatedAppTeamRoute
   '/app/workspaces': typeof AuthenticatedAppWorkspacesRoute
   '/preview/$presentationId': typeof AuthenticatedPreviewPresentationIdRoute
+  '/print/$presentationId': typeof AuthenticatedPrintPresentationIdRoute
   '/studio/$presentationId': typeof AuthenticatedStudioPresentationIdRoute
   '/view/$presentationId': typeof AuthenticatedViewPresentationIdRoute
   '/app': typeof AuthenticatedAppIndexRoute
@@ -279,6 +288,7 @@ export interface FileRoutesById {
   '/_authenticated/app/team': typeof AuthenticatedAppTeamRoute
   '/_authenticated/app/workspaces': typeof AuthenticatedAppWorkspacesRoute
   '/_authenticated/preview/$presentationId': typeof AuthenticatedPreviewPresentationIdRoute
+  '/_authenticated/print/$presentationId': typeof AuthenticatedPrintPresentationIdRoute
   '/_authenticated/studio/$presentationId': typeof AuthenticatedStudioPresentationIdRoute
   '/_authenticated/view/$presentationId': typeof AuthenticatedViewPresentationIdRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
@@ -311,6 +321,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/workspaces'
     | '/preview/$presentationId'
+    | '/print/$presentationId'
     | '/studio/$presentationId'
     | '/view/$presentationId'
     | '/app/'
@@ -340,6 +351,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/workspaces'
     | '/preview/$presentationId'
+    | '/print/$presentationId'
     | '/studio/$presentationId'
     | '/view/$presentationId'
     | '/app'
@@ -371,6 +383,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/team'
     | '/_authenticated/app/workspaces'
     | '/_authenticated/preview/$presentationId'
+    | '/_authenticated/print/$presentationId'
     | '/_authenticated/studio/$presentationId'
     | '/_authenticated/view/$presentationId'
     | '/_authenticated/app/'
@@ -585,6 +598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPreviewPresentationIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/print/$presentationId': {
+      id: '/_authenticated/print/$presentationId'
+      path: '/print/$presentationId'
+      fullPath: '/print/$presentationId'
+      preLoaderRoute: typeof AuthenticatedPrintPresentationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/studio/$presentationId': {
       id: '/_authenticated/studio/$presentationId'
       path: '/studio/$presentationId'
@@ -630,6 +650,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInviteRoute: typeof AuthenticatedInviteRoute
   AuthenticatedPresentationInviteRoute: typeof AuthenticatedPresentationInviteRoute
   AuthenticatedPreviewPresentationIdRoute: typeof AuthenticatedPreviewPresentationIdRoute
+  AuthenticatedPrintPresentationIdRoute: typeof AuthenticatedPrintPresentationIdRoute
   AuthenticatedStudioPresentationIdRoute: typeof AuthenticatedStudioPresentationIdRoute
   AuthenticatedViewPresentationIdRoute: typeof AuthenticatedViewPresentationIdRoute
 }
@@ -640,6 +661,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPresentationInviteRoute: AuthenticatedPresentationInviteRoute,
   AuthenticatedPreviewPresentationIdRoute:
     AuthenticatedPreviewPresentationIdRoute,
+  AuthenticatedPrintPresentationIdRoute: AuthenticatedPrintPresentationIdRoute,
   AuthenticatedStudioPresentationIdRoute:
     AuthenticatedStudioPresentationIdRoute,
   AuthenticatedViewPresentationIdRoute: AuthenticatedViewPresentationIdRoute,
