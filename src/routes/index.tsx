@@ -16,7 +16,8 @@ import { PricingCards } from "@/components/marketing/pricing-cards";
 import { UseCaseGrid } from "@/components/marketing/usecases";
 import { getPlans } from "@/lib/presenterhq/plans.functions";
 import { pageHead } from "@/lib/presenterhq/seo";
-import city from "@/assets/presenter-city.asset.json";
+import socialCard from "@/assets/presenterhq_social_card.jpg.asset.json";
+const socialImage = `https://presenterhq.com${socialCard.url}`;
 export const plansQuery = queryOptions({
   queryKey: ["public-plans"],
   queryFn: () => getPlans(),
@@ -34,8 +35,8 @@ export const Route = createFileRoute("/")({
       ...head,
       meta: [
         ...head.meta,
-        { property: "og:image", content: city.url },
-        { name: "twitter:image", content: city.url },
+        { property: "og:image", content: socialImage },
+        { name: "twitter:image", content: socialImage },
       ],
     };
   },

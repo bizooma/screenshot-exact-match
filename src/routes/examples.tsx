@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PublicPage } from "@/components/marketing/public-page";
 import { ProductDemo } from "@/components/marketing/product-demo";
 import { pageHead } from "@/lib/presenterhq/seo";
-import city from "@/assets/presenter-city.asset.json";
+import socialCard from "@/assets/presenterhq_social_card.jpg.asset.json";
+const socialImage = `https://presenterhq.com${socialCard.url}`;
 export const Route = createFileRoute("/examples")({
   head: () => {
     const h = pageHead(
@@ -14,8 +15,8 @@ export const Route = createFileRoute("/examples")({
       ...h,
       meta: [
         ...h.meta,
-        { property: "og:image", content: city.url },
-        { name: "twitter:image", content: city.url },
+        { property: "og:image", content: socialImage },
+        { name: "twitter:image", content: socialImage },
       ],
     };
   },
