@@ -1,4 +1,4 @@
-# Portable format guide — provisional
+# Portable format guide
 
 Use format `presenterhq.portable`, formatVersion `1.0.0`, contentSchemaVersion `1`; every block schemaVersion is 1. Envelope: presentation, media, productionNotes; generator is optional. Read the accompanying generated schema for exact fields/defaults.
 
@@ -8,4 +8,4 @@ Limits: 2,000,000 UTF-8 bytes, 100 chapters, 100 blocks/chapter, 1,000 total blo
 
 Import: sign in, create/select an authorized workspace, choose Import presentation, upload/paste JSON, Validate without importing, review warnings, Confirm private draft import. Assign assets in Presentation settings → Production assets. Optional missing image/video blocks may be omitted when publishing; no private script or production note is published. Export draft JSON creates the same accepted portable envelope; exported media files must be supplied separately. Never include tokens, ownership, user roles, private storage paths, signed URLs, executable content or response history.
 
-The sample has been imported and exported/reimported through the real UI. See the report for remaining acceptance gates before using this as a final external-generation contract.
+Both the four-chapter all-block sample and the 16-chapter stress sample passed runtime and independent JSON Schema validation. The 16-chapter sample was imported, exported and reimported through the real UI. Read the completion report for actual tests and release limitations; runtime/database cross-field checks remain authoritative.

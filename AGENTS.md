@@ -48,4 +48,5 @@ use the editor.
 
 - Portable machine-readable contracts are derived from runtime schemas with per-type media adaptation; cross-field rules remain importer/database checks so documentation cannot invent supported properties.
 - Engagement ingestion uses explicit authenticated viewer sessions, ordered event delivery and database-scoped completion checks; anonymous telemetry is disabled because caller-selected session IDs cannot enforce an abuse budget.
+- Published players receive the resolved revision ID from the loaded packet even without a historical-revision query; response writes and activity events must bind to the current immutable revision.
 - Draft copy operations send fresh identifier mappings to one atomic save function so production requirements follow copied content without mutating revision snapshots.

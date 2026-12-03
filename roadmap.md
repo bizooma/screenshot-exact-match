@@ -19,7 +19,7 @@
 - [x] Functional, direct-access security, Phase 1 regression and desktop/mobile verification; completion report.
 
 ## Later phases (intentionally outside the initial foundation)
-- [ ] Phase 3 Voice, calculators, collaboration and Insights.
+- [x] Phase 3 Voice, calculators, collaboration and Insights — tested core flows; release limitations in completion report.
 - [ ] Phase 4 private BridgeTRUST flagship using the shared platform.
 - [ ] Phase 5 subscriptions and commercialization.
 - [ ] Phase 6 advanced AI and execution.
@@ -30,28 +30,15 @@
 - Per-chapter optional narration audio, captions, private script, transcript, timed reveal/highlight cues, viewer playback controls, and production readiness (content, visuals, interactive, narration, captions).
 - Pending: BridgeTRUST 2027 professional narration files (to be uploaded after visual finalization).
 
-## Phase 3 — import, interactive content and engagement
-- [x] 1–2 Six interactive block types and safe calculator engine with presets.
-- [ ] 3–5 Portable JSON import/export, durable media placeholders, production notes.
-- [ ] 6 Interactive diagrams, roadmaps and tabs.
-- [ ] 7–8 Initiative decisions/approvals and viewer feedback.
-- [ ] 9 Engagement analytics (Insights) with approved custom shared rate limiter for import, feedback and analytics.
-- [ ] 10 Real-audio narration playback verification — desktop/mobile play, pause, speed, transcript, captions, reveal/highlight and backward seek passed; replay/expiry-renewal acceptance remains.
-- [ ] 11 Enhanced production readiness.
-- [ ] 12–13 Security/regression testing and nine Phase 3 documentation files.
-
-### Phase 3 remaining acceptance gates
-- [ ] Complete the uploaded continuation request: all acceptance gates, actual sample import/export, audio playback, and nine downloadable documents.
-- [ ] Complete strict database parity for all new configurations and expression grammar; new block acceptance is not yet complete.
-- [ ] Verify scenario save/readback, decisions, explicit approvals, replies and revocation end-to-end.
-- [ ] Complete diagram visual modes, presentation/chapter/initiative feedback and approver picker.
-- [ ] Verify placeholder assignment and duplicate-chapter/block mapping; finalize production-note editing/readiness.
-- [ ] Extend Insights completion/time/privacy and public-view tracking; verify event catalog and actual recording.
-- [ ] Real-audio playback/cue tests and all-block mobile/keyboard browser verification.
-- [ ] Final canonical contract, nine documentation files and tested downloadable sample.
-
-### Verified continuation results
-- [x] Preserve 124 baseline tests; latest suite 134/134 passed across 11 files.
-- [x] Import all-block sample through the actual UI; assign image to both locations; private publication and independent export/reimport.
-- [x] Tighten direct-RPC arithmetic, media-location and authenticated engagement validation.
-- [ ] Final acceptance: live multi-user responses/approvals/Insights, exhaustive copy/media and all-block keyboard checks, schema parity review and final security scan — verification still required, not awaiting user approval.
+## Phase 3 — final acceptance
+- [x] Preserve all 134 baseline tests; final suite 151/151 passing across 13 files.
+- [x] Six interactive block types, calculator parsing and runtime/database validation checks.
+- [x] Fictional 16-chapter/104-block import, 4 calculators, 24 diagrams, 16 scripts and optional placeholders; UI export/reimport.
+- [x] Required media-slot checks, assignment/replacement, copy mappings and immutable revision media tests.
+- [x] Two-account viewer invitation, preference persistence, separate approval assignment/revocation, feedback and creator reply readback.
+- [x] Opt-in revision-bound activity and real Insights readback; completion/session/deduplication database checks.
+- [x] Desktop/mobile audio play/pause/seek/speed/end/replay, no-audio hiding, six diagram keyboard modes and roadmap/tabs.
+- [x] Basic/deep security review and dependency scan; three expiring-link warnings documented as intentional short-lived access.
+- [x] Nine updated technical references, independent JSON Schema sample checks and downloadable archive.
+- [ ] Commercial release prerequisites remain outside Phase 3: real test inbox, legal/retention details, physical-device and full accessibility/load reviews.
+- Phase 4 remains unstarted. No BridgeTRUST content or paid services added.

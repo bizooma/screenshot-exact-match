@@ -1,4 +1,4 @@
-# Calculator reference — provisional
+# Calculator reference
 
 Restricted jsep AST interpretation; no eval or Function constructor. Operators + - * /, parentheses, unary +/-; min/max accept 1–20 arguments, round/ceil/floor/abs accept one. Formulas: max 500 characters, 100 AST nodes, depth 20. Outputs may reference inputs and earlier outputs only. Duplicate/undefined/circular references are rejected. Nonfinite results and division by zero show a recoverable result error.
 

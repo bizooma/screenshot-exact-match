@@ -134,6 +134,20 @@
       "when": 1796254833897,
       "tag": "0018_authorize_publication_preparation",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796255338558,
+      "tag": "0019_phase3_required_media_acceptance",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796256157824,
+      "tag": "0020_phase3_copy_alias_correction",
+      "breakpoints": true
     }
   ]
 }
