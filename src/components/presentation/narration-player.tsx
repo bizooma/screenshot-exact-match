@@ -6,7 +6,7 @@ import { formatTime } from "@/lib/presenterhq/readiness";
 import type { Narration } from "@/lib/presenterhq/studio-schema";
 
 /** Renders nothing unless the chapter has an available narration file. */
-export function NarrationPlayer({ narration, onSync, onEvent }: { narration: Narration | undefined; onEvent?: (name: "narration_started"|"narration_completed")=>void; onSync: (s: { active: boolean; time: number }) => void }) {
+export function NarrationPlayer({ narration, onSync, onEvent, autoPlay = false, onEnded, onAvailability }: { narration: Narration | undefined; onEvent?: (name: "narration_started"|"narration_completed")=>void; onSync: (s: { active: boolean; time: number }) => void; autoPlay?: boolean; onEnded?: () => void; onAvailability?: (available: boolean) => void }) {
   const media = useContext(MediaContext);
   const src = narration?.audioAssetId ? media[narration.audioAssetId] : undefined;
   const captions = narration?.captionsAssetId ? media[narration.captionsAssetId] : undefined;
@@ -15,6 +15,9 @@ export function NarrationPlayer({ narration, onSync, onEvent }: { narration: Nar
   const [showCaptions, setShowCaptions] = useState(true), [showTranscript, setShowTranscript] = useState(false), [caption, setCaption] = useState(""), [failed, setFailed] = useState(false);
   const started = useRef(false);
   useEffect(()=>{setFailed(false);},[src]);
+  const available = !!src && !failed;
+  useEffect(() => { onAvailability?.(available); }, [available, onAvailability]);
+  useEffect(() => { if (autoPlay && available && audio.current?.paused) void audio.current.play().catch(() => setPlaying(false)); }, [autoPlay, available]);
   useEffect(() => () => onSync({ active: false, time: 0 }), [onSync]);
   useEffect(() => { const t = track.current?.track; if (!t) return; t.mode = "hidden"; const on = () => { const cue = t.activeCues?.[0]; setCaption(cue && "text" in cue ? String((cue as VTTCue).text) : ""); }; t.addEventListener("cuechange", on); return () => t.removeEventListener("cuechange", on); }, [captions, src]);
   if (!src || failed) return null;
@@ -22,7 +25,7 @@ export function NarrationPlayer({ narration, onSync, onEvent }: { narration: Nar
   const report = (t: number) => { setTime(t); if (sync) onSync({ active: started.current, time: t }); };
   const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) void a.play().catch(() => setPlaying(false)); else a.pause(); };
   return <div className="narration-player" role="region" aria-label="Chapter narration">
-    <audio ref={audio} src={src} preload="metadata" crossOrigin="anonymous" onPlay={() => { started.current = true; setPlaying(true); onEvent?.("narration_started"); report(audio.current?.currentTime ?? 0); }} onPause={() => {setPlaying(false);started.current=false;if(sync)onSync({active:false,time:audio.current?.currentTime??0});}} onEnded={() => { onEvent?.("narration_completed"); setPlaying(false); started.current = false; if (sync) onSync({ active: false, time: 0 }); }} onTimeUpdate={e => report(e.currentTarget.currentTime)} onLoadedMetadata={e => setDuration(e.currentTarget.duration || 0)} onError={() => setFailed(true)}>
+    <audio ref={audio} src={src} preload="metadata" crossOrigin="anonymous" onPlay={() => { started.current = true; setPlaying(true); onEvent?.("narration_started"); report(audio.current?.currentTime ?? 0); }} onPause={() => {setPlaying(false);started.current=false;if(sync)onSync({active:false,time:audio.current?.currentTime??0});}} onEnded={() => { onEvent?.("narration_completed"); onEnded?.(); setPlaying(false); started.current = false; if (sync) onSync({ active: false, time: 0 }); }} onTimeUpdate={e => report(e.currentTarget.currentTime)} onLoadedMetadata={e => setDuration(e.currentTarget.duration || 0)} onError={() => setFailed(true)}>
       {captions && <track ref={track} kind="captions" src={captions} srcLang="en" label="English" default />}
     </audio>
     {showCaptions && caption && <p className="narration-caption" aria-live="polite">{caption}</p>}

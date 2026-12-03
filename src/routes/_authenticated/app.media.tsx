@@ -2,7 +2,10 @@ import { useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Upload, File, ExternalLink, Trash2, Search } from "lucide-react";
+import { Upload, File, ExternalLink, Trash2, Search, Wand2 } from "lucide-react";
+import { matchProductionMedia } from "@/lib/presenterhq/media-matching.functions";
+import { proposeAssignments, type MatchableAsset, type Proposal } from "@/lib/presenterhq/media-matching";
+import { MediaMatchDialog } from "@/components/presentation/media-match-dialog";
 import { useFoundation } from "@/components/app/foundation-context";
 import { registerMedia, deleteMediaRecord } from "@/lib/presenterhq/foundation.functions";
 import { validateMedia, SUPPORTED_MEDIA } from "@/lib/presenterhq/rules";
@@ -31,7 +34,9 @@ function Media() {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false),
     [search, setSearch] = useState(""),
-    [deleting, setDeleting] = useState<string | null>(null);
+    [deleting, setDeleting] = useState<string | null>(null),
+    [proposals, setProposals] = useState<Proposal[]>([]);
+  const match = useServerFn(matchProductionMedia);
   const register = useServerFn(registerMedia),
     remove = useServerFn(deleteMediaRecord);
   const media = data.media.filter(
@@ -39,49 +44,69 @@ function Media() {
       m.organization_id === organizationId &&
       m.filename.toLowerCase().includes(search.toLowerCase()),
   );
-  async function upload(file: File) {
-    const validation = validateMedia(file.type, file.size);
-    if (validation) {
-      toast.error(validation);
-      return;
+  async function findMatches(assets: MatchableAsset[], quiet = false) {
+    if (!assets.length) return;
+    try {
+      const matches = await match({ data: { organizationId, fileNames: assets.map((a) => a.filename) } });
+      const found = proposeAssignments(assets, matches).filter((p) => p.candidates.length > 0 || p.incompatible.length > 0);
+      if (found.length) setProposals(found);
+      else if (!quiet) toast.info("No uploaded filenames match an expected production filename.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Matching unavailable.");
     }
+  }
+  async function uploadAll(files: File[]) {
+    if (!files.length) return;
     setBusy(true);
+    const uploaded: MatchableAsset[] = [];
+    try {
+      for (const file of files.slice(0, 50)) {
+        const asset = await upload(file);
+        if (asset) uploaded.push(asset);
+      }
+      if (files.length > 50) toast.error("Upload up to 50 files at a time.");
+      await refresh();
+      if (uploaded.length) toast.success(`${uploaded.length} file${uploaded.length === 1 ? "" : "s"} uploaded privately.`);
+      await findMatches(uploaded, true);
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+  async function upload(file: File): Promise<MatchableAsset | null> {
+    const type = file.type || (/\.vtt$/i.test(file.name) ? "text/vtt" : "");
+    const validation = validateMedia(type, file.size);
+    if (validation) {
+      toast.error(`${file.name}: ${validation}`);
+      return null;
+    }
     const path = `${organizationId}/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
     try {
       const result = await supabase.storage
         .from("presenterhq-media")
-        .upload(path, file, { contentType: file.type });
+        .upload(path, file, { contentType: type });
       if (result.error) throw result.error;
+      const asset_type = type.startsWith("image/")
+        ? "image"
+        : type.startsWith("audio/")
+          ? "audio"
+          : type.startsWith("video/")
+            ? "video"
+            : type === "text/vtt"
+              ? "captions"
+              : "document";
       try {
-        await register({
-          data: {
-            organization_id: organizationId,
-            filename: file.name,
-            storage_path: path,
-            mime_type: file.type,
-            file_size: file.size,
-            asset_type: file.type.startsWith("image/")
-              ? "image"
-              : file.type.startsWith("audio/")
-                ? "audio"
-                : file.type.startsWith("video/")
-                  ? "video"
-                  : file.type === "text/vtt"
-                    ? "captions"
-                    : "document",
-          },
+        const row = await register({
+          data: { organization_id: organizationId, filename: file.name, storage_path: path, mime_type: type, file_size: file.size, asset_type },
         });
+        return { id: row.id, filename: file.name, asset_type };
       } catch (e) {
         await supabase.storage.from("presenterhq-media").remove([path]);
         throw e;
       }
-      await refresh();
-      toast.success("Media uploaded privately.");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Unable to upload.");
-    } finally {
-      setBusy(false);
-      if (input.current) input.current.value = "";
+      toast.error(`${file.name}: ${e instanceof Error ? e.message : "Unable to upload."}`);
+      return null;
     }
   }
   return (
@@ -97,15 +122,22 @@ function Media() {
           <Upload />
           {busy ? "Uploading…" : "Upload media"}
         </Button>
+        <Button
+          variant="outline"
+          disabled={busy || media.length === 0}
+          onClick={() => void findMatches(media.slice(0, 200).map((m) => ({ id: m.id, filename: m.filename, asset_type: m.asset_type })))}
+        >
+          <Wand2 />
+          Match to placeholders
+        </Button>
         <input
           type="file"
           className="hidden"
           ref={input}
-          accept={SUPPORTED_MEDIA.join(",")}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void upload(file);
-          }}
+          multiple
+          aria-label="Upload media files"
+          accept={[...SUPPORTED_MEDIA, ".vtt"].join(",")}
+          onChange={(e) => void uploadAll(Array.from(e.target.files ?? []))}
         />
       </div>
       <label className="field max-w-sm mb-6">
@@ -125,8 +157,7 @@ function Media() {
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
-            const file = e.dataTransfer.files[0];
-            if (file) void upload(file);
+            void uploadAll(Array.from(e.dataTransfer.files));
           }}
         >
           <Upload size={35} />
@@ -221,6 +252,7 @@ function Media() {
           </Button>
         </DialogContent>
       </Dialog>
+      <MediaMatchDialog proposals={proposals} onClose={() => setProposals([])} />
     </>
   );
 }

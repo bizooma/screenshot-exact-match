@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { documentSchema, configSchemas, blockTypes, chapterLayouts, brandingSchema, narrationSchema, viewingModeSchema, type PresentationDocument } from './studio-schema';
+import { documentSchema, configSchemas, blockTypes, chapterLayouts, brandingSchema, welcomeSchema, narrationSchema, viewingModeSchema, type PresentationDocument } from './studio-schema';
 import { localKey } from './interactive-schema';
 export const portableLimits={bytes:2000000,totalBlocks:1000} as const;
 export const mediaPlaceholderSchema=z.object({key:localKey,kind:z.enum(['image','video','audio','captions','document']),description:z.string().max(2000),altText:z.string().max(2000).default(''),imagePrompt:z.string().max(10000).default(''),videoPrompt:z.string().max(10000).default(''),fileName:z.string().max(200).default(''),required:z.boolean().default(true)}).strict();
@@ -8,7 +8,7 @@ export type Placeholder=z.infer<typeof mediaPlaceholderSchema>;
 export type ProductionNote=z.infer<typeof productionNoteSchema>;
 export type MediaUsage={chapterId:string|null;blockId:string|null;propertyPath:string[];mediaKey:string;assetId:string|null;status:'awaiting'|'assigned'|'omitted'};
 const mediaRef=z.object({$media:localKey}).strict().nullable().optional();
-const portableBranding=z.object({...brandingSchema.shape,logoAssetId:mediaRef}).strict();
+const portableBranding=z.object({...brandingSchema.shape,logoAssetId:mediaRef,welcome:z.object({...welcomeSchema.shape,backgroundAssetId:mediaRef}).strict().optional()}).strict();
 const cue=z.object({key:localKey,time:z.number().finite().min(0).max(36000),blockKey:localKey,action:z.enum(['reveal','highlight'])}).strict();
 const narration=z.object({...narrationSchema.shape,audioAssetId:mediaRef,captionsAssetId:mediaRef,cues:z.array(cue).max(200).default([])}).strict();
 const portableBlock=z.object({key:localKey,type:z.enum(blockTypes),schemaVersion:z.literal(1),hidden:z.boolean().default(false),viewingMode:viewingModeSchema.optional(),scene:z.number().int().min(1).max(100).optional(),column:z.number().int().min(0).max(2).nullable().default(null),style:z.object({tone:z.enum(['default','primary','secondary','accent','muted']).default('default'),alignment:z.enum(['left','center','right']).default('left'),fontSize:z.enum(['small','normal','large']).default('normal')}).strict().default({tone:'default',alignment:'left',fontSize:'normal'}),config:z.record(z.string(),z.json())}).strict();

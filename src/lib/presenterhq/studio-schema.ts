@@ -41,13 +41,20 @@ export const presentSettingsSchema = z.object({
   showTitle: z.boolean().optional(), showSubtitle: z.boolean().optional(),
   showSummary: z.boolean().optional(), showSupporting: z.boolean().optional(), showLogo: z.boolean().optional(),
 }).strict();
+export const welcomeSchema = z.object({
+  enabled: z.boolean().optional(), title: z.string().max(200).optional(), subtitle: z.string().max(500).optional(),
+  message: z.string().max(5000).optional(), attribution: z.string().max(500).optional(), confidentiality: z.string().max(2000).optional(),
+  backgroundAssetId: asset, showDuration: z.boolean().optional(), showModes: z.boolean().optional(),
+  options: z.object({ watch: z.boolean().optional(), present: z.boolean().optional(), explore: z.boolean().optional(), initiatives: z.boolean().optional() }).strict().optional(),
+}).strict();
+export type WelcomeSettings = z.infer<typeof welcomeSchema>;
 export const viewingModeSchema = z.enum(["both", "explore", "present"]);
 export const brandingSchema = z.object({
   theme: z.enum(["light", "dark"]).optional(),
   primary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), secondary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), text: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   font: z.enum(["Inter", "Georgia", "Arial"]).optional(), headingStyle: z.enum(["regular", "bold"]).optional(), radius: z.number().min(0).max(24).optional(), logoAssetId: asset,
-  present: presentSettingsSchema.optional(),
+  present: presentSettingsSchema.optional(), welcome: welcomeSchema.optional(),
 });
 export type Branding = z.infer<typeof brandingSchema>;
 export const blockSchema = z.object({

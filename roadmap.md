@@ -62,3 +62,12 @@
 - [x] Verify a 16-chapter / 20-block browser-only fixture at eight desktop/zoom-equivalent configurations; all 158 existing tests plus four new tests pass.
 - [x] Report root cause and actual browser coverage in docs/presenterhq-studio-scrolling-verification.md.
 - [ ] macOS Chrome and native browser zoom verification — unavailable in the Linux Chromium test environment.
+
+## Production workflow and client delivery
+- [ ] Intelligent media matching: filename matches against production lists, batch upload and confirmed batch assignment.
+- [ ] Narration production dashboard with durations, filters, preview and replacement.
+- [ ] Visual narration synchronization timeline (mark, edit, delete, preview cues).
+- [ ] Optional Watch mode with continuous narration, auto-advance controls and interaction pause.
+- [ ] Optional branded welcome screen configured per presentation.
+- [ ] Printable presentation export (save as PDF from the browser).
+- [ ] Tests, browser verification with fictional content, report; BridgeTRUST content untouched.

@@ -1201,6 +1201,10 @@ export type Database = {
         Args: { feedback: string; new_status: string; reply?: string }
         Returns: undefined
       }
+      match_production_media: {
+        Args: { file_names: string[]; org: string }
+        Returns: Json
+      }
       media_is_pinned: { Args: { asset_path: string }; Returns: boolean }
       my_creator_organizations: {
         Args: Record<PropertyKey, never>
