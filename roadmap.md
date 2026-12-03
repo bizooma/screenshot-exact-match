@@ -42,3 +42,10 @@
 - [x] Nine updated technical references, independent JSON Schema sample checks and downloadable archive.
 - [ ] Commercial release prerequisites remain outside Phase 3: real test inbox, legal/retention details, physical-device and full accessibility/load reviews.
 - Phase 4 remains unstarted. No BridgeTRUST content or paid services added.
+
+## Shared player review refinements
+- [x] Accessible player chrome contrast independent of presentation brand colors.
+- [x] Chapter descriptions collapsible and collapsed by default.
+- [x] Optional unfinished media hidden in clean creator preview, with a preview-only override.
+- [x] Stronger chapter progress and previous/next navigation controls.
+- [x] 158 regression tests and desktop/mobile player verification; no content, schema or revision changes.
