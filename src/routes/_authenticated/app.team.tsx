@@ -9,7 +9,7 @@ import {
   revokeInvitation,
   removeMember,
 } from "@/lib/presenterhq/foundation.functions";
-import { invitationStatus } from "@/lib/presenterhq/rules";
+import { invitationStatus, organizationRoleLabel } from "@/lib/presenterhq/rules";
 import { pageHead } from "@/lib/presenterhq/seo";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,7 +73,7 @@ function Team() {
                     ? data.profile?.full_name || "You"
                     : `Member ${r.user_id.slice(0, 8)}`}
                 </h3>
-                <p>{r.role}</p>
+                <p>{organizationRoleLabel(r.role)}</p>
               </div>
               {r.role !== "owner" && (
                 <Button
@@ -198,6 +198,7 @@ function Team() {
               <label className="field">
                 Access scope
                 <select
+                  aria-describedby="invitation-scope-description"
                   value={workspace}
                   onChange={(e) => {
                     setWorkspace(e.target.value);
@@ -212,6 +213,11 @@ function Team() {
                   ))}
                 </select>
               </label>
+              <p id="invitation-scope-description" className="mb-4 text-sm text-muted-foreground" aria-live="polite">
+                {workspace
+                  ? "Access to this workspace only."
+                  : "Applies to every workspace in this organization."}
+              </p>
               <label className="field">
                 Role
                 <select

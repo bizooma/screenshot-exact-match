@@ -1,3 +1,17 @@
+export type OrganizationRole = "owner" | "admin" | "creator" | "presenter" | "viewer" | "member";
+const organizationRoleLabels: Record<OrganizationRole, string> = {
+  owner: "Owner",
+  admin: "Admin",
+  creator: "Creator",
+  presenter: "Presenter",
+  viewer: "Viewer",
+  member: "Workspace access only",
+};
+export function organizationRoleLabel(role: string) {
+  return Object.hasOwn(organizationRoleLabels, role)
+    ? organizationRoleLabels[role as OrganizationRole]
+    : role;
+}
 export const MAX_MEDIA_BYTES = 50 * 1024 * 1024;
 export const SUPPORTED_MEDIA = [
   "image/jpeg",
