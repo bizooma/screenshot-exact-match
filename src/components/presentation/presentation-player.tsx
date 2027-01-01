@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Maximize, Minimize, PanelLeftClose, PanelLeftOpen, X, Presentation, Compass, ChevronDown, ChevronUp, Eye, EyeOff, Clapperboard, DoorOpen, Printer, SkipForward } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { afterNarration, hasNarrationAudio, interactionRecent, presentationHasNarration, WATCH_COUNTDOWN_SECONDS } from "@/lib/presenterhq/watch-mode";
@@ -14,17 +14,20 @@ import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { viewerInteractionAccess, saveScenario, listScenarios, submitDecision, submitFeedback, listOwnFeedback, recordEngagement, engagementEventSchema, listOwnDecisions } from "@/lib/presenterhq/interactions.functions";
+import { viewerInteractionAccess, saveScenario, listScenarios, submitDecision, submitFeedback, listOwnFeedback, recordEngagement, engagementEventSchema, listOwnDecisions, submitBlockComment, listOwnBlockComments } from "@/lib/presenterhq/interactions.functions";
 import { getProductionMetadata } from "@/lib/presenterhq/portable.functions";
 import { playerChromeStyle } from "@/lib/presenterhq/player-ui";
 import { ScopedFeedback } from "./scoped-feedback";
 import { InteractionContext, type InteractionServices } from "./interactive-blocks";
 import { CinematicScene } from "./cinematic-scene";
 import { chapterScenes } from "@/lib/presenterhq/present-scenes";
+import { blockCommentIndex, blockCommentSummary, blockCommentsEnabled, blockCommentsVisible, commentableBlock } from "@/lib/presenterhq/block-comments";
+import { BlockCommentButton, BlockCommentDialog } from "./block-comments";
+import type { ContentBlock } from "@/lib/presenterhq/studio-schema";
 
 export function PresentationPlayer({ document: doc, id = "", revisionId, preview = false, publicView = false, compact = false, organizationBranding = {}, mediaUrls = {}, onExit }: { document: PresentationDocument; id?: string; revisionId?: string; preview?: boolean; publicView?: boolean; compact?: boolean; organizationBranding?: Branding; mediaUrls?: Record<string, string>; onExit?: () => void }) {
   const accessFn = useServerFn(viewerInteractionAccess), scenarioFn = useServerFn(saveScenario), listFn = useServerFn(listScenarios), decisionFn = useServerFn(submitDecision), feedbackFn = useServerFn(submitFeedback), ownFeedbackFn = useServerFn(listOwnFeedback), eventFn = useServerFn(recordEngagement), decisionsFn = useServerFn(listOwnDecisions);
-  const productionFn = useServerFn(getProductionMetadata);
+  const productionFn = useServerFn(getProductionMetadata), blockCommentFn = useServerFn(submitBlockComment), ownBlockCommentsFn = useServerFn(listOwnBlockComments);
   const { data: access } = useQuery({ queryKey: ["viewer-interaction-access", id], enabled: !!id && !preview && !compact, queryFn: async () => { const { data } = await supabase.auth.getSession(); return data.session ? accessFn({ data: id }) : { authorized: false, canApprove: false }; }, staleTime: 30000 });
   const production = useQuery({ queryKey: ["production-metadata", id], enabled: preview && !!id, queryFn: () => productionFn({ data: id }), staleTime: 15000 });
   const [tracking, setTracking] = useState(false), [completed, setCompleted] = useState<string[]>([]);
@@ -61,6 +64,18 @@ export function PresentationPlayer({ document: doc, id = "", revisionId, preview
   const [showWelcome, setShowWelcome] = useState(() => !compact && welcomeEnabled(doc));
   const [watchStarted, setWatchStarted] = useState(false), [autoAdvance, setAutoAdvance] = useState(true), [countdown, setCountdown] = useState<number | null>(null), [hold, setHold] = useState<null | "manual" | "interacting" | "finished">(null), [audioAvailable, setAudioAvailable] = useState(false);
   const lastInteraction = useRef(0);
+  const commentView = { authorized: !!id && !!revisionId && (access?.authorized ?? false), publicView, preview, compact, enabled: blockCommentsEnabled(doc) };
+  // Loaded once per presentation view and reused for every block's count.
+  const ownComments = useQuery({ queryKey: ["own-block-comments", id], enabled: blockCommentsVisible({ ...commentView, mode: "explore" }), queryFn: () => ownBlockCommentsFn({ data: { presentationId: id } }), staleTime: 60000 });
+  const commentIndex = useMemo(() => blockCommentIndex(ownComments.data ?? []), [ownComments.data]);
+  const [commentBlock, setCommentBlock] = useState<ContentBlock | null>(null);
+  const showComments = blockCommentsVisible({ ...commentView, mode });
+  async function sendBlockComment(blockId: string, text: string) {
+    if (!revisionId) throw new Error("Authorized published viewer access is required.");
+    await blockCommentFn({ data: { presentationId: id, revisionId, blockId, text } });
+    await ownComments.refetch();
+    void track("feedback_submitted", blockId)?.catch(() => {});
+  }
   const canWatch = !compact && presentationHasNarration(doc);
   const watching = mode === "watch" && watchStarted;
   const chapters = doc.chapters.filter(c => !c.hidden); const chapter = chapters[Math.min(index, chapters.length - 1)]; const brand = { ...organizationBranding, ...doc.branding, ...chapter?.branding };
@@ -160,7 +175,7 @@ export function PresentationPlayer({ document: doc, id = "", revisionId, preview
         {mode === "explore" && <Button className="player-summary-toggle" variant="ghost" size="sm" aria-pressed={showChapterDescriptions} onClick={() => setShowChapterDescriptions(value => !value)}>{showChapterDescriptions ? <ChevronUp /> : <ChevronDown />}{showChapterDescriptions ? "Hide chapter descriptions" : "Show chapter descriptions"}</Button>}
         {chapters.map((c, i) => <Button key={c.id} variant="ghost" className="player-chapter" data-active={i === index} aria-current={i === index ? "step" : undefined} onClick={() => { setIndex(i); if (window.innerWidth < 700) setSidebar(false); }}><span>{(i + 1).toString().padStart(2, "0")}</span><div><strong>{c.title}</strong>{mode === "explore" && showChapterDescriptions && c.summary && <p>{c.summary}</p>}</div></Button>)}
       </aside>
-      <main className="player-main" ref={main} aria-live="polite" tabIndex={-1} onPointerDownCapture={noteInteraction} onKeyDownCapture={noteInteraction} onInputCapture={noteInteraction}>{chapter ? <NarrationSyncContext value={{ ...sync, cues: chapter.narration?.syncEnabled ? chapter.narration.cues : [] }}>{!useScenes ? <ChapterCanvas key={chapter.id} chapter={chapter} branding={brand} /> : <div className="cinematic-stage" key={chapter.id}>{scenes.map((blocks, i) => <div className="cinematic-scene-slot" key={i} hidden={i !== currentScene}><CinematicScene chapter={chapter} branding={brand} blocks={blocks} hero={i === 0} /></div>)}</div>}</NarrationSyncContext> : <div className="empty-state"><Presentation /><h2>No visible chapters yet.</h2></div>}{media.isError && <p role="alert" className="text-destructive p-4">Some media could not be loaded. <Button variant="outline" size="sm" onClick={() => void media.refetch()}>Retry media</Button></p>}</main>
+      <main className="player-main" ref={main} aria-live="polite" tabIndex={-1} onPointerDownCapture={noteInteraction} onKeyDownCapture={noteInteraction} onInputCapture={noteInteraction}>{chapter ? <NarrationSyncContext value={{ ...sync, cues: chapter.narration?.syncEnabled ? chapter.narration.cues : [] }}>{!useScenes ? <ChapterCanvas key={chapter.id} chapter={chapter} branding={brand} {...(showComments ? { blockTools: (block: ContentBlock) => commentableBlock(block.type) ? <BlockCommentButton block={block} summary={blockCommentSummary(commentIndex.get(block.id))} onOpen={() => setCommentBlock(block)} /> : null } : {})} /> : <div className="cinematic-stage" key={chapter.id}>{scenes.map((blocks, i) => <div className="cinematic-scene-slot" key={i} hidden={i !== currentScene}><CinematicScene chapter={chapter} branding={brand} blocks={blocks} hero={i === 0} /></div>)}</div>}</NarrationSyncContext> : <div className="empty-state"><Presentation /><h2>No visible chapters yet.</h2></div>}{media.isError && <p role="alert" className="text-destructive p-4">Some media could not be loaded. <Button variant="outline" size="sm" onClick={() => void media.refetch()}>Retry media</Button></p>}</main>
     </div>
     {mode === "watch" && !watchStarted && <div className="watch-start" role="dialog" aria-label="Start watching"><div><Clapperboard /><h2>Watch with narration</h2><p>Narration plays chapter by chapter and follows the creator's visual cues. Pause, seek or navigate at any time; chapters without narration wait for you.</p><label className="property-toggle"><input type="checkbox" checked={autoAdvance} onChange={e => setAutoAdvance(e.target.checked)} />Continue to the next chapter automatically</label><div className="flex flex-wrap gap-2"><Button onClick={() => setWatchStarted(true)}><Clapperboard />Start watching</Button><Button variant="ghost" onClick={() => chooseMode("present")}>Present instead</Button></div></div></div>}
     {watching && chapter && (!chapterNarrated || (media.isSuccess && !audioAvailable)) && <div className="watch-notice" role="status"><span>This chapter has no narration. Take your time, then continue when you are ready.</span>{index < chapters.length - 1 && <Button size="sm" onClick={goNextChapter}><SkipForward />Continue</Button>}</div>}
@@ -175,6 +190,7 @@ export function PresentationPlayer({ document: doc, id = "", revisionId, preview
       {useScenes && chapter && <label className="scene-position">Scene<select aria-label="Presentation scene" value={currentScene} onChange={e => setSceneIndex(Number(e.target.value))}>{scenes.map((_, i) => <option key={i} value={i}>{i + 1} / {scenes.length}{i === 0 ? " · Hero" : ""}</option>)}</select></label>}
       <div className="player-navigation" role="group" aria-label={mode === "present" ? "Scene navigation" : "Chapter navigation"}><Button variant="ghost" size="icon" aria-label={mode === "present" ? "Previous scene" : compact ? "Previous demo chapter" : "Previous chapter"} title={mode === "present" ? "Previous scene" : "Previous chapter"} disabled={index === 0 && (mode === "explore" || currentScene === 0)} onClick={() => advance(-1)}><ArrowLeft /></Button><Button variant="ghost" size="icon" aria-label={mode === "present" ? "Next scene" : compact ? "Next demo chapter" : "Next chapter"} title={mode === "present" ? "Next scene" : "Next chapter"} disabled={index >= chapters.length - 1 && (mode === "explore" || currentScene >= scenes.length - 1)} onClick={() => advance(1)}><ArrowRight /></Button></div>
     </footer>
+    {showComments && revisionId && <BlockCommentDialog block={commentBlock} comments={commentBlock ? commentIndex.get(commentBlock.id) ?? [] : []} currentRevisionId={revisionId} onSubmit={sendBlockComment} onClose={() => setCommentBlock(null)} />}
     {showWelcome && <WelcomeScreen document={doc} branding={brand} id={id} preview={preview} publicView={publicView} {...(revisionId ? { revisionId } : {})} onAction={welcomeAction} onClose={() => setShowWelcome(false)} />}
   </div></MediaContext></UnfinishedMediaContext></ProductionPlaceholderContext></InteractionContext>;
 }

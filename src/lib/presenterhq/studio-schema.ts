@@ -48,13 +48,16 @@ export const welcomeSchema = z.object({
   options: z.object({ watch: z.boolean().optional(), present: z.boolean().optional(), explore: z.boolean().optional(), initiatives: z.boolean().optional() }).strict().optional(),
 }).strict();
 export type WelcomeSettings = z.infer<typeof welcomeSchema>;
+// Absent means off, so revisions published before this setting existed keep rendering unchanged.
+export const reviewSchema = z.object({ blockComments: z.boolean().optional() }).strict();
+export type ReviewSettings = z.infer<typeof reviewSchema>;
 export const viewingModeSchema = z.enum(["both", "explore", "present"]);
 export const brandingSchema = z.object({
   theme: z.enum(["light", "dark"]).optional(),
   primary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), secondary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), text: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   font: z.enum(["Inter", "Georgia", "Arial"]).optional(), headingStyle: z.enum(["regular", "bold"]).optional(), radius: z.number().min(0).max(24).optional(), logoAssetId: asset,
-  present: presentSettingsSchema.optional(), welcome: welcomeSchema.optional(),
+  present: presentSettingsSchema.optional(), welcome: welcomeSchema.optional(), review: reviewSchema.optional(),
 });
 export type Branding = z.infer<typeof brandingSchema>;
 export const blockSchema = z.object({

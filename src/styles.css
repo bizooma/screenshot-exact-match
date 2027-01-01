@@ -1421,3 +1421,24 @@
 .player-engagement { border-color: var(--player-ui-border, var(--border)); color: var(--player-ui-text, inherit); }
 .player-engagement .border-input, .watch-notice .border-input { background: transparent; color: var(--player-ui-text, inherit); border-color: var(--player-ui-border, var(--border)); }
 .player-engagement .border-input:hover, .watch-notice .border-input:hover { background: var(--player-ui-hover, var(--accent)); color: var(--player-ui-text, inherit); }
+
+/* Private block comments (Explore mode, invited viewers only) */
+.block-comment-button { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--player-ui-border); background: var(--presentation-background); color: var(--player-ui-text); font-size: 12px; font-weight: 650; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s ease; box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
+.block-comment-button svg { width: 16px; height: 16px; }
+.canvas-block:hover > .block-comment-button, .canvas-block:focus-within > .block-comment-button, .block-comment-button:focus-visible, .block-comment-button:not([data-comments="none"]) { opacity: 1; }
+.block-comment-button:focus-visible { outline: 2px solid var(--player-ui-text); outline-offset: 2px; }
+.block-comment-button[data-comments="open"] { background: var(--player-ui-text); color: var(--presentation-background); border-color: var(--player-ui-text); }
+.block-comment-button[data-comments="resolved"] { border-style: dashed; }
+/* Always visible on touch screens, so it sits in the gap above the block instead of over its text. */
+@media (hover: none) { .block-comment-button { opacity: 1; min-width: 36px; height: 36px; top: -20px; right: -10px; } }
+@media (prefers-reduced-motion: reduce) { .block-comment-button { transition: none; } }
+.block-comment-dialog { max-height: 90dvh; overflow-y: auto; }
+.block-comment-list { max-height: 40dvh; overflow-y: auto; padding-right: 8px; }
+.block-comment-list li:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.block-comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.block-comment-list small { color: var(--muted-foreground); }
+.block-comment-reply { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--border); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.block-comment-count { font-size: 12px; color: var(--muted-foreground); margin: 4px 0 10px; }
+.review-setting { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0 6px; }
+.review-setting label { font-size: 13px; font-weight: 600; }
+.review-setting p { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
