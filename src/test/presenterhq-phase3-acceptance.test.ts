@@ -213,7 +213,7 @@ describe.skipIf(!url || !key || !secret)('Phase 3 live multi-user acceptance', (
     const metadata = (await owner.rpc('read_production_metadata', { target })).data as { usages: unknown[] };
     expect(metadata.usages.length).toBe(1);
     expect((await owner.rpc('authorized_presentation_asset', { target, asset: first })).data).toBe(paths[0]);
-  });
+  }, 20000);
   it('revokes new viewer mutations and private publication access', async () => {
     expect((await admin.from('presentation_memberships').update({ revoked_at: new Date().toISOString() }).eq('presentation_id', pid).eq('user_id', viewerId)).error).toBeNull();
     expect((await viewer.rpc('submit_initiative_decision', decision('prioritize'))).error).not.toBeNull();
