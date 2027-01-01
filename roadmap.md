@@ -1,4 +1,9 @@
 # PresenterHQ roadmap
+## Workspace media app wiring
+- [x] Wire registration, Studio uploads and draft-only signing to workspace media access.
+- [x] Add Media page library selection/filtering and verify editor and no-library behavior.
+- [x] Add invited-workspace-editor database tests with cleanup; 206 regression tests and signed-in desktop/mobile browser checks passed.
+
 ## Cinematic Present mode
 - [x] Add backward-compatible hero settings, mode visibility and chapter scenes using existing JSON storage.
 - [x] Add creator controls and shared cinematic rendering while preserving Explore and narration.

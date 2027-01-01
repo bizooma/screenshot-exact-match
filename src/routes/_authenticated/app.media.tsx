@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Upload, File, ExternalLink, Trash2, Search, Wand2 } from "lucide-react";
@@ -8,7 +9,7 @@ import { proposeAssignments, type MatchableAsset, type Proposal } from "@/lib/pr
 import { MediaMatchDialog } from "@/components/presentation/media-match-dialog";
 import { useFoundation } from "@/components/app/foundation-context";
 import { registerMedia, deleteMediaRecord } from "@/lib/presenterhq/foundation.functions";
-import { validateMedia, SUPPORTED_MEDIA } from "@/lib/presenterhq/rules";
+import { validateMedia, mediaLibraries, SUPPORTED_MEDIA } from "@/lib/presenterhq/rules";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/presenterhq/seo";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 export const Route = createFileRoute("/_authenticated/app/media")({
+  validateSearch: z.object({ q: z.string().optional(), library: z.string().optional() }),
   head: () =>
     pageHead(
       "Media Library",
@@ -31,9 +33,17 @@ export const Route = createFileRoute("/_authenticated/app/media")({
 });
 function Media() {
   const { data, organizationId, refresh } = useFoundation();
+  const { q: search = "", library: libraryFilter = "all" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const libraries = mediaLibraries(organizationId, data.userId, data.roles, data.workspaces, data.editableWorkspaceIds);
+  const [chosenLibrary, setChosenLibrary] = useState({ organizationId: "", id: "" });
+  const library = chosenLibrary.organizationId === organizationId && libraries.some(l => l.id === chosenLibrary.id)
+    ? chosenLibrary.id : libraries[0]?.id ?? "";
+  const libraryName = (workspaceId: string | null) => workspaceId
+    ? data.workspaces.find(w => w.id === workspaceId && w.organization_id === organizationId)?.name ?? "Workspace"
+    : "Organization";
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false),
-    [search, setSearch] = useState(""),
     [deleting, setDeleting] = useState<string | null>(null),
     [proposals, setProposals] = useState<Proposal[]>([]);
   const match = useServerFn(matchProductionMedia);
@@ -42,8 +52,16 @@ function Media() {
   const media = data.media.filter(
     (m) =>
       m.organization_id === organizationId &&
+      (libraryFilter === "all" || (m.workspace_id ?? "organization") === libraryFilter) &&
       m.filename.toLowerCase().includes(search.toLowerCase()),
   );
+  const filterLibraries = [
+    ...(libraries.some(l => l.id === "organization") || data.media.some(m => m.organization_id === organizationId && m.workspace_id === null)
+      ? [{ id: "organization", name: "Organization" }] : []),
+    ...data.workspaces.filter(w => w.organization_id === organizationId &&
+      (data.editableWorkspaceIds.includes(w.id) || data.media.some(m => m.organization_id === organizationId && m.workspace_id === w.id)))
+      .map(w => ({ id: w.id, name: w.name })),
+  ];
   async function findMatches(assets: MatchableAsset[], quiet = false) {
     if (!assets.length) return;
     try {
@@ -56,7 +74,7 @@ function Media() {
     }
   }
   async function uploadAll(files: File[]) {
-    if (!files.length) return;
+    if (!files.length || !library || busy) return;
     setBusy(true);
     const uploaded: MatchableAsset[] = [];
     try {
@@ -80,7 +98,8 @@ function Media() {
       toast.error(`${file.name}: ${validation}`);
       return null;
     }
-    const path = `${organizationId}/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const workspace_id = library === "organization" ? null : library;
+    const path = `${organizationId}/${workspace_id ? `w/${workspace_id}/` : ""}${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
     try {
       const result = await supabase.storage
         .from("presenterhq-media")
@@ -97,7 +116,7 @@ function Media() {
               : "document";
       try {
         const row = await register({
-          data: { organization_id: organizationId, filename: file.name, storage_path: path, mime_type: type, file_size: file.size, asset_type },
+          data: { organization_id: organizationId, workspace_id, filename: file.name, storage_path: path, mime_type: type, file_size: file.size, asset_type },
         });
         if (!row) throw new Error("Upload could not be registered.");
         return { id: row.id, filename: file.name, asset_type };
@@ -119,10 +138,17 @@ function Media() {
             Your images, voice and source material. Always private.
           </p>
         </div>
+        {library ? <div className="flex flex-wrap items-end gap-3">
+          <label className="field min-w-0">Library
+            <select value={library} disabled={busy} onChange={e => setChosenLibrary({ organizationId, id: e.target.value })}>
+              {libraries.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+          </label>
         <Button disabled={busy} onClick={() => input.current?.click()}>
           <Upload />
           {busy ? "Uploading…" : "Upload media"}
         </Button>
+        </div> : <p className="text-sm text-muted-foreground">You do not have an editable media library. Ask an organization administrator for workspace editing access.</p>}
         <Button
           variant="outline"
           disabled={busy || media.length === 0}
@@ -131,7 +157,7 @@ function Media() {
           <Wand2 />
           Match to placeholders
         </Button>
-        <input
+        {library && <input
           type="file"
           className="hidden"
           ref={input}
@@ -139,8 +165,9 @@ function Media() {
           aria-label="Upload media files"
           accept={[...SUPPORTED_MEDIA, ".vtt"].join(",")}
           onChange={(e) => void uploadAll(Array.from(e.target.files ?? []))}
-        />
+        />}
       </div>
+      <div className="flex flex-wrap gap-4 items-end mb-6">
       <label className="field max-w-sm mb-6">
         <span className="flex items-center gap-2">
           <Search size={14} />
@@ -148,10 +175,17 @@ function Media() {
         </span>
         <input
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => void navigate({ search: prev => ({ ...prev, q: e.target.value || undefined }), replace: true })}
           placeholder="Search by filename"
         />
       </label>
+      <label className="field max-w-sm mb-6">Filter by library
+        <select value={libraryFilter} onChange={e => void navigate({ search: prev => ({ ...prev, library: e.target.value === "all" ? undefined : e.target.value }), replace: true })}>
+          <option value="all">All libraries</option>
+          {filterLibraries.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+      </label>
+      </div>
       {media.length === 0 ? (
         <div
           className="empty-state"
@@ -164,9 +198,9 @@ function Media() {
           <Upload size={35} />
           <h2>{search ? "No matching media." : "Bring your story’s assets together."}</h2>
           <p>Images, MP3, WAV, M4A, MP4, PDF and WebVTT captions · up to 50 MB per file.</p>
-          <Button variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+          {library && <Button variant="outline" disabled={busy} onClick={() => input.current?.click()}>
             Choose a file
-          </Button>
+          </Button>}
         </div>
       ) : (
         <div className="record-list">
@@ -177,7 +211,7 @@ function Media() {
                 <div>
                   <h3 className="break-all">{m.filename}</h3>
                   <p>
-                    {m.asset_type} · {(m.file_size / 1024 / 1024).toFixed(2)} MB · Private
+                    {m.asset_type} · {(m.file_size / 1024 / 1024).toFixed(2)} MB · {libraryName(m.workspace_id)} · Private
                   </p>
                 </div>
               </div>

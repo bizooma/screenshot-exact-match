@@ -17,7 +17,7 @@ export const getStudio = createServerFn({ method: "GET" }).middleware([requireSu
   const [history, invitations, assets] = await Promise.all([
     context.supabase.from("presentation_revisions").select("id,revision_number,published_at,published_by").eq("presentation_id", data).order("revision_number", { ascending: false }).limit(100),
     context.supabase.from("presentation_memberships").select("id,invited_email,accepted_at,revoked_at,expires_at").eq("presentation_id", data).order("created_at", { ascending: false }).limit(100),
-    context.supabase.from("media_assets").select("id,filename,storage_path,mime_type,asset_type").eq("organization_id", draft.organizationId).order("created_at", { ascending: false }).limit(200),
+    context.supabase.from("media_assets").select("id,workspace_id,filename,storage_path,mime_type,asset_type").eq("organization_id", draft.organizationId).or(`workspace_id.is.null,workspace_id.eq.${draft.workspaceId}`).order("created_at", { ascending: false }).limit(200),
   ]);
   return { ...draft, history: checked(history) ?? [], invitations: checked(invitations) ?? [], assets: checked(assets) ?? [] };
 });
@@ -52,10 +52,10 @@ export const getPublicPresentation = createServerFn({ method: "GET" }).inputVali
 export const getPrivateAsset = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ presentationId: id, assetId: id, revisionId: id.optional(), draft: z.boolean().default(false) })).handler(async ({ data, context }) => {
   let path: string;
   if (data.draft) {
-    const packet = draftPacket.parse(checked(await context.supabase.rpc("read_presentation_draft", { target: data.presentationId })));
-    const asset = checked(await context.supabase.from("media_assets").select("storage_path").eq("id", data.assetId).eq("organization_id", packet.organizationId).single());
+    const paths = pathsSchema.parse(checked(await context.supabase.rpc("read_draft_asset_paths", { target: data.presentationId, assets: [data.assetId] })));
+    const asset = paths.find(a => a.id === data.assetId);
     if (!asset) throw new Error("Media unavailable.");
-    path = asset.storage_path;
+    path = asset.path;
   } else {
     const authorized=checked(await context.supabase.rpc("authorized_presentation_asset", { target: data.presentationId, asset: data.assetId, ...(data.revisionId ? { historical_revision: data.revisionId } : {}) }));
     if(!authorized)throw new Error("Media unavailable.");path=authorized;
@@ -99,7 +99,7 @@ const mediaRequest=z.object({presentationId:id,assetIds:z.array(id).max(100),rev
 const pathsSchema=z.array(z.object({id,path:z.string()}));
 export const getPrivateMediaUrls=createServerFn({method:"GET"}).middleware([requireSupabaseAuth]).inputValidator(mediaRequest).handler(async({data,context})=>{
   let paths:{id:string;path:string}[];
-  if(data.draft){const p=draftPacket.parse(checked(await context.supabase.rpc("read_presentation_draft",{target:data.presentationId})));paths=(checked(await context.supabase.from("media_assets").select("id,storage_path").eq("organization_id",p.organizationId).in("id",data.assetIds).limit(100))??[]).map(a=>({id:a.id,path:a.storage_path}));}
+  if(data.draft){paths=pathsSchema.parse(checked(await context.supabase.rpc("read_draft_asset_paths",{target:data.presentationId,assets:data.assetIds})));}
   else{
     // Invited viewers may read only the current revision; the player always sends its resolved revision ID, so fall back to the current-revision read when the historical (editor-only) read is refused.
     const historical=data.revisionId?await context.supabase.rpc("read_presentation_asset_paths",{target:data.presentationId,assets:data.assetIds,historical_revision:data.revisionId}):null;

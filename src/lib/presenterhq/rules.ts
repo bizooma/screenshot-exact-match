@@ -15,6 +15,24 @@ export function validateMedia(type: string, size: number) {
   if (size <= 0 || size > MAX_MEDIA_BYTES) return "Choose a nonempty file up to 50 MB.";
   return null;
 }
+export function validMediaLocation(data: { organization_id: string; workspace_id?: string | null | undefined; storage_path: string }) {
+  if (data.workspace_id)
+    return data.storage_path.startsWith(`${data.organization_id}/w/${data.workspace_id}/`);
+  return data.storage_path.startsWith(`${data.organization_id}/`) && data.storage_path.split("/")[1] !== "w";
+}
+export function mediaLibraries(
+  organizationId: string,
+  userId: string,
+  roles: { organization_id: string; user_id: string; role: string }[],
+  workspaces: { organization_id: string; id: string; name: string }[],
+  editableWorkspaceIds: string[],
+) {
+  const organizationLibrary = roles.some(r => r.organization_id === organizationId && r.user_id === userId && ["owner", "admin", "creator"].includes(r.role));
+  return [
+    ...(organizationLibrary ? [{ id: "organization", name: "Organization library" }] : []),
+    ...workspaces.filter(w => w.organization_id === organizationId && editableWorkspaceIds.includes(w.id)).map(w => ({ id: w.id, name: w.name })),
+  ];
+}
 export function invitationStatus(
   inv: { revoked_at: string | null; accepted_at: string | null; expires_at: string },
   now: number,

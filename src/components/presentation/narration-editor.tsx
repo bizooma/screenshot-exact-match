@@ -8,7 +8,7 @@ import { blockRegistry } from "@/lib/presenterhq/block-registry";
 import { chapterScenes } from "@/lib/presenterhq/present-scenes";
 import { activeSceneAt } from "@/lib/presenterhq/sync-timeline";
 
-export function NarrationEditor({ chapter, onChange, assets, organizationId, presentationId, audioUrl }: { chapter: Chapter; onChange: (n: Narration) => void; assets: StudioAsset[]; organizationId: string; presentationId: string; audioUrl?: string | undefined }) {
+export function NarrationEditor({ chapter, onChange, assets, organizationId,workspaceId, presentationId, audioUrl }: { chapter: Chapter; onChange: (n: Narration) => void; assets: StudioAsset[]; organizationId: string; workspaceId: string; presentationId: string; audioUrl?: string | undefined }) {
   const n = chapter.narration;
   const set = (patch: Partial<Narration>) => onChange({ ...n, ...patch });
   const [time, setTime] = useState("0:00");
@@ -32,8 +32,8 @@ export function NarrationEditor({ chapter, onChange, assets, organizationId, pre
   return <div className="narration-editor">
     <p className="text-sm text-muted-foreground">Narration is optional. This chapter previews, publishes and plays without it — add or replace audio at any time, then republish.</p>
     <label className="property-toggle"><input type="checkbox" checked={n.notRequired??false} onChange={e=>set({notRequired:e.target.checked})}/>Narration not required</label>
-    <MediaPicker label="Narration audio" kind="audio" value={n.audioAssetId} onChange={v => set(v ? { audioAssetId: v } : { audioAssetId: null })} assets={assets} organizationId={organizationId} presentationId={presentationId} />
-    <MediaPicker label="Captions (WebVTT)" kind="captions" value={n.captionsAssetId} onChange={v => set(v ? { captionsAssetId: v } : { captionsAssetId: null })} assets={assets} organizationId={organizationId} presentationId={presentationId} />
+    <MediaPicker label="Narration audio" kind="audio" value={n.audioAssetId} onChange={v => set(v ? { audioAssetId: v } : { audioAssetId: null })} assets={assets} organizationId={organizationId} workspaceId={workspaceId} presentationId={presentationId} />
+    <MediaPicker label="Captions (WebVTT)" kind="captions" value={n.captionsAssetId} onChange={v => set(v ? { captionsAssetId: v } : { captionsAssetId: null })} assets={assets} organizationId={organizationId} workspaceId={workspaceId} presentationId={presentationId} />
     <label className="field">Narration script <span className="text-xs text-muted-foreground">Private to creators — never published.</span><textarea rows={6} maxLength={50000} value={n.script} onChange={e => set({ script: e.target.value })} placeholder="What the narrator will say in this chapter" /></label>
     <label className="field">Transcript <span className="text-xs text-muted-foreground">Shown to viewers when narration is available.</span><textarea rows={5} maxLength={50000} value={n.transcript} onChange={e => set({ transcript: e.target.value })} /></label>
     <fieldset className="narration-sync">

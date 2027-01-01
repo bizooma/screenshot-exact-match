@@ -11,7 +11,7 @@ import { usePresentationMedia } from "./use-presentation-media";
 const filters: [NarrationFilter, string][] = [["all", "All chapters"], ["missing", "Missing recordings"], ["assigned", "Assigned recordings"], ["unsynced", "Missing synchronization"], ["complete", "Completed narration"]];
 
 /** Narration production overview for every chapter. Durations are measured from the recordings themselves. */
-export function NarrationDashboard({ id, doc, assets, organizationId, onReplace, onOpenChapter }: { id: string; doc: PresentationDocument; assets: StudioAsset[]; organizationId: string; onReplace: (chapterId: string, assetId: string | null, mediaKey: string | null) => void; onOpenChapter: (chapterId: string) => void }) {
+export function NarrationDashboard({ id, doc, assets, organizationId,workspaceId, onReplace, onOpenChapter }: { id: string; doc: PresentationDocument; assets: StudioAsset[]; organizationId: string; workspaceId: string; onReplace: (chapterId: string, assetId: string | null, mediaKey: string | null) => void; onOpenChapter: (chapterId: string) => void }) {
   const readFn = useServerFn(getProductionMetadata);
   const metadata = useQuery({ queryKey: ["production-metadata", id], queryFn: () => readFn({ data: id }) });
   const rows = narrationRows(doc, metadata.data);
@@ -42,7 +42,7 @@ export function NarrationDashboard({ id, doc, assets, organizationId, onReplace,
           <span role="cell">{r.synchronized ? `${r.cues} cue${r.cues === 1 ? "" : "s"}` : r.audioAssetId ? "Not synchronized" : "—"}</span>
           <div className="narration-row-actions">
             {url && <audio controls preload="metadata" src={url} aria-label={`Preview narration for chapter ${r.number}`} onLoadedMetadata={e => { const value = e.currentTarget.duration; if (r.audioAssetId && Number.isFinite(value)) setDurations(x => ({ ...x, [r.audioAssetId as string]: value })); }} />}
-            <MediaPicker label={r.audioAssetId ? "Replace recording" : "Assign recording"} kind="audio" value={r.audioAssetId} assets={assets} organizationId={organizationId} presentationId={id} onChange={v => onReplace(r.chapterId, v, r.mediaKey)} />
+            <MediaPicker label={r.audioAssetId ? "Replace recording" : "Assign recording"} kind="audio" value={r.audioAssetId} assets={assets} organizationId={organizationId} workspaceId={workspaceId} presentationId={id} onChange={v => onReplace(r.chapterId, v, r.mediaKey)} />
           </div>
         </div>;
       })}

@@ -37,6 +37,7 @@ use the editor.
 - Draft chapters use validated versioned block configurations; Studio, preview, templates and the player share one registry and rendering engine to avoid divergent output.
 - Save drafts with an atomic version-checked database function; publication snapshots and pinned media are immutable, with public reads restricted to the explicitly public current revision.
 - Private media uses organization-prefixed paths in a restricted storage bucket with short-lived signed viewing URLs.
+- Studio uploads use workspace-scoped media paths; draft signing authorizes through `read_draft_asset_paths` so editors can view referenced organization-library assets without browsing that library.
 - Narration is optional per chapter (`narration`/`signoff` on chapters): nothing may require audio to save, preview, publish or view; the player renders no audio UI without a resolved narration file. Why: content is finalized before narration is recorded.
 - Sync cues only alter block visibility while narration is actively playing; otherwise every block renders normally. Publication strips the private narration script and creator sign-offs from snapshots.
 

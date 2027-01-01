@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { validMediaLocation } from "./rules";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const id = z.string().uuid();
 const name = z.string().trim().min(1).max(120);
@@ -28,7 +29,7 @@ export const getFoundation = createServerFn({ method: "GET" })
         db
           .from("media_assets")
           .select(
-            "id,organization_id,filename,storage_path,mime_type,file_size,asset_type,created_at",
+            "id,organization_id,workspace_id,filename,storage_path,mime_type,file_size,asset_type,created_at",
           )
           .order("created_at", { ascending: false })
           .limit(100),
@@ -259,19 +260,18 @@ export const registerMedia = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
       organization_id: id,
+      workspace_id: id.nullable().optional(),
       filename: z.string().min(1).max(250),
       storage_path: z.string().max(600),
       mime_type: z.string(),
       file_size: z.number().int().positive().max(52428800),
       asset_type: z.enum(["image", "audio", "video", "document", "captions"]),
-    }),
+    }).refine(validMediaLocation, { message: "Invalid media location.", path: ["storage_path"] }),
   )
   .handler(async ({ data, context }) => {
-    if (!data.storage_path.startsWith(`${data.organization_id}/`))
-      throw new Error("Invalid media location.");
     const result = await context.supabase
       .from("media_assets")
-      .insert({ ...data, uploaded_by: context.userId })
+      .insert({ ...data, workspace_id: data.workspace_id ?? null, uploaded_by: context.userId })
       .select("id")
       .single();
     check(result.error);
