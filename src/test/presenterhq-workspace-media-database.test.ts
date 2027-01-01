@@ -52,8 +52,8 @@ describe.skipIf(!url || !key || !adminKey)("invited workspace editor media", () 
   afterAll(async () => {
     await cleanupDatabaseFixtures(admin, organizations, users, objects);
   }, 30000);
-  it("receives organization viewer and workspace editor roles through an invitation", async () => {
-    expect(checked(await editor.from("user_roles").select("role").eq("organization_id", org).eq("user_id", editorId).single())).toEqual({ role: "viewer" });
+  it("receives organization member and workspace editor roles through an invitation", async () => {
+    expect(checked(await editor.from("user_roles").select("role").eq("organization_id", org).eq("user_id", editorId).single())).toEqual({ role: "member" });
     expect(checked(await editor.from("workspace_members").select("role").eq("workspace_id", workspace).eq("user_id", editorId).single())).toEqual({ role: "editor" });
   });
   it("uploads and registers under its own workspace", async () => {

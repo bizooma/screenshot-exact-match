@@ -1236,6 +1236,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      my_org_wide_organizations: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       my_organizations: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_viewable_presentations: {
         Args: Record<PropertyKey, never>

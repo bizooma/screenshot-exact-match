@@ -1,4 +1,7 @@
 # PresenterHQ roadmap
+## Organization-scoped invitation roles
+- [x] Apply the role constraint, organization-wide helper branches, inline workspace-read policy and upgrade-only invitation acceptance in one migration.
+- [ ] Verify all requested real-user permissions, unchanged grants/functions/policies and cleanup; run the full regression suite.
 ## Exact public table privileges
 - [x] Apply one migration resetting all 25 public tables to the requested grants.
 - [x] Verify real-user column restrictions and allowed writes with 29 new tests; correct all eight live-test cleanup routines.

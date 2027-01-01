@@ -34,6 +34,7 @@ use the editor.
 - Public marketing lives in SSR content routes; signed-in application pages use the client-only `_authenticated` layout because sessions are browser-owned.
 - Query loaders call authenticated server functions for tenant data; database RLS and composite foreign keys are the authorization and tenant-integrity boundary.
 - Roles live separately from profiles and are assigned only by constrained database invitation/bootstrap functions, preventing profile-based privilege escalation.
+- Organization owners/admins manage and edit all workspaces; creators edit all workspaces and use the organization library; presenters/viewers view all workspaces and published presentations; member grants workspace-row access only, and invitations only upgrade roles, preserving owners. Why: organization invitations must apply organization-wide without elevating workspace-only invitees.
 - Use the shared marketing and application modules with centralized CSS semantic tokens; the public illustrative demo must never contain private customer strategy.
 - Draft chapters use validated versioned block configurations; Studio, preview, templates and the player share one registry and rendering engine to avoid divergent output.
 - Save drafts with an atomic version-checked database function; publication snapshots and pinned media are immutable, with public reads restricted to the explicitly public current revision.
