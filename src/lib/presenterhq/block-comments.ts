@@ -40,3 +40,40 @@ export function blockCommentLabel(type: string, summary: BlockCommentSummary = {
   if (!summary.count) return base;
   return `${base} (${summary.count} ${summary.count === 1 ? "comment" : "comments"}${summary.state === "resolved" ? ", all resolved" : ""})`;
 }
+
+// ---- Creator side: block comments inside the private Responses data ----
+
+type DraftBlock = { id: string; type: string; config: Record<string, unknown> };
+type DraftChapter = { id: string; title: string; blocks: readonly DraftBlock[] };
+type FeedbackRow = { kind: string; block_id: string | null; status: string };
+export const BLOCK_LABEL_TEXT_MAX = 60;
+
+export const isBlockComment = <T extends { kind: string; block_id: string | null }>(row: T): row is T & { block_id: string } => row.kind === "block" && !!row.block_id;
+
+/** Block type plus the first 60 characters of its heading or text, or just the type when it has neither. */
+export function blockShortLabel(block: { type: string; config: Record<string, unknown> }, typeName = block.type.replaceAll("_", " ")) {
+  const text = ["title", "text", "label"].map(key => block.config[key]).find((value): value is string => typeof value === "string" && value.trim().length > 0);
+  if (!text) return typeName;
+  return `${typeName}: ${text.replace(/\s+/g, " ").trim().slice(0, BLOCK_LABEL_TEXT_MAX)}`;
+}
+
+/** Where a commented block lives in the current draft; null once it was removed from the draft. */
+export function findDraftBlock<C extends DraftChapter>(chapters: readonly C[], blockId: string) {
+  for (const chapter of chapters) {
+    const block = chapter.blocks.find(item => item.id === blockId);
+    if (block) return { chapter, block: block as C["blocks"][number] };
+  }
+  return null;
+}
+
+/** Open block comments per block, for the Studio canvas badge. Resolved comments never count. */
+export function openBlockCommentCounts(feedback: readonly FeedbackRow[]) {
+  const counts = new Map<string, number>();
+  for (const row of feedback) if (isBlockComment(row) && row.status === "open") counts.set(row.block_id, (counts.get(row.block_id) ?? 0) + 1);
+  return counts;
+}
+
+/** The private JSON download keeps every feedback row, block comments and their block_id included. */
+export function responseSummaryExport<F, D>(data: { feedback: F[]; decisions: D[] }) {
+  return { feedback: data.feedback, decisions: data.decisions };
+}

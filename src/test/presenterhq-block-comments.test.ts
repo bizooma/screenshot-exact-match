@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockCommentIndex, blockCommentLabel, blockCommentSummary, blockCommentsEnabled, blockCommentsVisible, commentableBlock, type OwnBlockComment } from "@/lib/presenterhq/block-comments";
+import { blockShortLabel, findDraftBlock, isBlockComment, openBlockCommentCounts, responseSummaryExport, blockCommentIndex, blockCommentLabel, blockCommentSummary, blockCommentsEnabled, blockCommentsVisible, commentableBlock, type OwnBlockComment } from "@/lib/presenterhq/block-comments";
 import { blockTypes, brandingSchema, documentSchema } from "@/lib/presenterhq/studio-schema";
 
 const allowed = { authorized: true, publicView: false, preview: false, compact: false, print: false, enabled: true, mode: "explore" } as const;
@@ -69,5 +69,50 @@ describe("block comment count and state", () => {
     expect(blockCommentLabel("heading")).toBe("Comment on this heading");
     expect(blockCommentLabel("card_grid", { count: 1, state: "open" })).toBe("Comment on this card grid (1 comment)");
     expect(blockCommentLabel("rich_text", { count: 2, state: "resolved" })).toBe("Comment on this rich text (2 comments, all resolved)");
+  });
+});
+
+describe("creator view of block comments", () => {
+  const chapters = [
+    { id: "c1", title: "Opening", blocks: [{ id: "b1", type: "heading", config: { text: "A clear idea" } }, { id: "b2", type: "image", config: { assetId: null, alt: "", caption: "" } }] },
+    { id: "c2", title: "Plan", blocks: [{ id: "b3", type: "callout", config: { title: "Key takeaway", text: "Body" } }] },
+  ];
+  const rows = [
+    { id: "1", kind: "block", block_id: "b1", status: "open" },
+    { id: "2", kind: "block", block_id: "b1", status: "open" },
+    { id: "3", kind: "block", block_id: "b1", status: "resolved" },
+    { id: "4", kind: "block", block_id: "b3", status: "resolved" },
+    { id: "5", kind: "clarification", block_id: "b2", status: "open" },
+    { id: "6", kind: "general", block_id: null, status: "open" },
+  ];
+  it("labels a block with its type plus the first 60 characters of its heading or text", () => {
+    expect(blockShortLabel({ type: "heading", config: { text: "A clear idea" } }, "Heading")).toBe("Heading: A clear idea");
+    expect(blockShortLabel({ type: "callout", config: { title: "Key takeaway", text: "Body" } }, "Callout")).toBe("Callout: Key takeaway");
+    const long = "x".repeat(75);
+    expect(blockShortLabel({ type: "rich_text", config: { text: long } }, "Rich text")).toBe(`Rich text: ${"x".repeat(60)}`);
+  });
+  it("labels a block without heading or text with just its type", () => {
+    expect(blockShortLabel({ type: "image", config: { assetId: null, alt: "", caption: "" } }, "Image")).toBe("Image");
+    expect(blockShortLabel({ type: "rich_text", config: { text: "   " } })).toBe("rich text");
+  });
+  it("finds a commented block in the draft and reports a removed block as missing", () => {
+    expect(findDraftBlock(chapters, "b3")?.chapter.id).toBe("c2");
+    expect(findDraftBlock(chapters, "b3")?.block.type).toBe("callout");
+    expect(findDraftBlock(chapters, "gone")).toBeNull();
+  });
+  it("counts only open block comments per block for the canvas badge", () => {
+    const counts = openBlockCommentCounts(rows);
+    expect(counts.get("b1")).toBe(2);
+    expect(counts.has("b3")).toBe(false);
+    expect(counts.has("b2")).toBe(false);
+  });
+  it("treats only kind block rows with a block as block comments", () => {
+    expect(rows.filter(isBlockComment).map(row => row.id)).toEqual(["1", "2", "3", "4"]);
+  });
+  it("keeps block comments and their block_id in the JSON download", () => {
+    const exported = responseSummaryExport({ feedback: rows, decisions: [{ id: "d" }] });
+    expect(exported.feedback.filter(row => row.kind === "block").map(row => row.block_id)).toEqual(["b1", "b1", "b1", "b3"]);
+    expect(exported.feedback).toHaveLength(rows.length);
+    expect(exported.decisions).toEqual([{ id: "d" }]);
   });
 });
