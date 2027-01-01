@@ -155,6 +155,13 @@
       "when": 1796299042275,
       "tag": "0021_production_media_filename_matching",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798825679798,
+      "tag": "0022_workspace_editor_media_access",
+      "breakpoints": true
     }
   ]
 }

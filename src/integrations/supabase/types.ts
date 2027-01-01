@@ -346,6 +346,7 @@ export type Database = {
           organization_id: string
           storage_path: string
           uploaded_by: string
+          workspace_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -358,6 +359,7 @@ export type Database = {
           organization_id: string
           storage_path: string
           uploaded_by: string
+          workspace_id?: string | null
         }
         Update: {
           asset_type?: string
@@ -369,6 +371,7 @@ export type Database = {
           organization_id?: string
           storage_path?: string
           uploaded_by?: string
+          workspace_id?: string | null
         }
         Relationships: [
           {
@@ -377,6 +380,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_assets_workspace_fkey"
+            columns: ["organization_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["organization_id", "id"]
           },
         ]
       }
@@ -1158,6 +1168,10 @@ export type Database = {
         Args: { asset: string; historical_revision?: string; target: string }
         Returns: string
       }
+      can_edit_workspace_media_path: {
+        Args: { object_name: string }
+        Returns: boolean
+      }
       check_fields: {
         Args: { fields: string[]; kind: string; lim?: number; v: Json }
         Returns: undefined
@@ -1250,6 +1264,10 @@ export type Database = {
           visibility_setting: string
         }
         Returns: string
+      }
+      read_draft_asset_paths: {
+        Args: { assets: string[]; target: string }
+        Returns: Json
       }
       read_presentation_asset_paths: {
         Args: { assets: string[]; historical_revision?: string; target: string }
