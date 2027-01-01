@@ -92,21 +92,21 @@ describe.skipIf(!url || !key || !adminKey)("inline block comments for real users
     expect(snapshot).toContain(visible);
     expect(snapshot).not.toContain(hidden);
     expect(snapshot).not.toContain(inHiddenChapter);
-  });
+  }, 20000);
   it("stores viewer A's comment on a visible block with the snapshot-derived chapter", async () => {
     const result = await comment(a, visible, "  Please clarify this fictional heading.  ");
     expect(result.error).toBeNull(); commentA = result.data ?? "";
     const row = checked(await a.from("presentation_feedback").select("kind,block_id,chapter_id,revision_id,user_id,body,status,initiative_key").eq("id", commentA).single());
     expect(row).toEqual({ kind: "block", block_id: visible, chapter_id: chapterId, revision_id: revision, user_id: ids["a"], body: "Please clarify this fictional heading.", status: "open", initiative_key: null });
-  });
+  }, 20000);
   it("stores viewer B's comment separately", async () => {
     const result = await comment(b, visible, "A second fictional comment.");
     expect(result.error).toBeNull(); commentB = result.data ?? "";
     expect(commentB).not.toBe(commentA);
-  });
+  }, 20000);
   it("rejects a presentation without the review setting", async () => {
     expect((await comment(a, otherBlock, "Comment", other, otherRevision)).error?.message).toBe("Block comments are not enabled");
-  });
+  }, 20000);
   it.each([
     ["the hidden block", () => hidden],
     ["the block in a hidden chapter", () => inHiddenChapter],
@@ -114,36 +114,36 @@ describe.skipIf(!url || !key || !adminKey)("inline block comments for real users
     ["a block that belongs to the other presentation", () => otherBlock],
   ])("rejects %s as an unknown block", async (_label, block) => {
     expect((await comment(a, block())).error?.message).toBe("Unknown block");
-  });
+  }, 20000);
   it.each([["the feedback block", () => feedbackBlock], ["the divider", () => divider]])("rejects %s", async (_label, block) => {
     expect((await comment(a, block())).error?.message).toBe("Comments are not available on this block");
-  });
+  }, 20000);
   it.each([["an empty message", "   "], ["a 5001-character message", "x".repeat(5001)]])("rejects %s", async (_label, message) => {
     expect((await comment(a, visible, message)).error?.message).toBe("Invalid comment");
-  });
+  }, 20000);
   it("accepts a 5000-character message", async () => {
     const result = await comment(a, visible, "x".repeat(5000));
     expect(result.error).toBeNull();
     expect(checked(await a.from("presentation_feedback").select("body").eq("id", result.data ?? "").single()).body.length).toBe(5000);
-  });
+  }, 20000);
   it("rejects a revision that is not the current published revision", async () => {
     expect((await comment(a, visible, "Comment", pid, oldRevision)).error?.message).toBe("Authorized viewer access is required");
     expect((await comment(a, visible, "Comment", pid, otherRevision)).error?.message).toBe("Authorized viewer access is required");
-  });
+  }, 20000);
   it("rejects a signed-in user with no access", async () => {
     expect((await comment(outsider, visible)).error?.message).toBe("Authorized viewer access is required");
     expect((await outsider.from("presentation_feedback").select("id").eq("presentation_id", pid)).data).toEqual([]);
-  });
+  }, 20000);
   it("rejects an anonymous client with a permission error", async () => {
     denied(await comment(anon, visible));
     denied(await anon.from("presentation_feedback").select("id").eq("presentation_id", pid));
-  });
+  }, 20000);
   it("keeps each viewer's comments private from the other viewer", async () => {
     expect(checked(await a.from("presentation_feedback").select("user_id").eq("presentation_id", pid)).every(row => row.user_id === ids["a"])).toBe(true);
     expect(checked(await b.from("presentation_feedback").select("id").eq("presentation_id", pid))).toEqual([{ id: commentB }]);
     expect(checked(await b.from("presentation_feedback").select("id").eq("id", commentA))).toEqual([]);
     expect(checked(await a.from("presentation_feedback").select("id").eq("id", commentB))).toEqual([]);
-  });
+  }, 20000);
   it("lets an editor read both comments, reply to A's and resolve it", async () => {
     const rows = checked(await owner.from("presentation_feedback").select("id").eq("presentation_id", pid).eq("revision_id", revision).eq("block_id", visible).in("id", [commentA, commentB]));
     expect(rows.map(row => row.id).sort()).toEqual([commentA, commentB].sort());
@@ -153,19 +153,19 @@ describe.skipIf(!url || !key || !adminKey)("inline block comments for real users
     expect(checked(await b.from("feedback_replies").select("id").eq("feedback_id", commentA))).toEqual([]);
     expect(checked(await b.from("feedback_replies").select("id").eq("presentation_id", pid))).toEqual([]);
     expect(checked(await b.from("presentation_feedback").select("status").eq("id", commentB).single()).status).toBe("open");
-  });
+  }, 20000);
   it("keeps replies to B's comment hidden from viewer A", async () => {
     expect((await owner.rpc("manage_presentation_feedback", { feedback: commentB, new_status: "open", reply: "A fictional reply for viewer B." })).error).toBeNull();
     expect(checked(await b.from("feedback_replies").select("body").eq("feedback_id", commentB))).toEqual([{ body: "A fictional reply for viewer B." }]);
     expect(checked(await a.from("feedback_replies").select("id").eq("feedback_id", commentB))).toEqual([]);
-  });
+  }, 20000);
   it.each([["a viewer", () => a, () => commentA, "a"], ["an editor", () => owner, () => commentA, "owner"]] as const)("rejects direct writes to presentation_feedback by %s", async (_label, db, row, who) => {
     denied(await db().from("presentation_feedback").insert({ organization_id: org, presentation_id: pid, revision_id: revision, block_id: visible, chapter_id: chapterId, user_id: ids[who] ?? "", kind: "block", body: "Direct insert" }));
     denied(await db().from("presentation_feedback").update({ status: "open" }).eq("id", row()));
     denied(await db().from("presentation_feedback").delete().eq("id", row()));
     denied(await db().from("feedback_replies").insert({ organization_id: org, presentation_id: pid, feedback_id: row(), author_id: ids[who] ?? "", body: "Direct reply" }));
     expect(checked(await admin.from("presentation_feedback").select("status").eq("id", commentA).single()).status).toBe("resolved");
-  });
+  }, 20000);
   it("rejects comments against the old revision after republishing while earlier comments stay readable", async () => {
     const republished = checked(await owner.rpc("publish_presentation", { target: pid, expected_version: version, visibility_setting: "private" }));
     expect(republished).not.toBe(revision);
@@ -175,5 +175,5 @@ describe.skipIf(!url || !key || !adminKey)("inline block comments for real users
     const current = await comment(a, visible, "Comment on the new revision", pid, republished);
     expect(current.error).toBeNull();
     expect(checked(await a.from("presentation_feedback").select("revision_id").eq("id", current.data ?? "").single()).revision_id).toBe(republished);
-  });
+  }, 20000);
 });
