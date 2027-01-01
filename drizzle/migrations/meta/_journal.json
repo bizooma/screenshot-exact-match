@@ -176,6 +176,13 @@
       "when": 1798829931341,
       "tag": "0024_organization_scoped_invitation_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798834632703,
+      "tag": "0025_block_comments",
+      "breakpoints": true
     }
   ]
 }

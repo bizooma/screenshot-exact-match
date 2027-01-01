@@ -1351,6 +1351,15 @@ export type Database = {
         Args: { is_required: boolean; media_key: string; target: string }
         Returns: undefined
       }
+      submit_block_comment: {
+        Args: {
+          block: string
+          message: string
+          revision: string
+          target: string
+        }
+        Returns: string
+      }
       submit_initiative_decision: {
         Args: {
           block: string
