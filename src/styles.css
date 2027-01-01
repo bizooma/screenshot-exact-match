@@ -1430,7 +1430,7 @@
 .block-comment-button[data-comments="open"] { background: var(--player-ui-text); color: var(--presentation-background); border-color: var(--player-ui-text); }
 .block-comment-button[data-comments="resolved"] { border-style: dashed; }
 /* Always visible on touch screens, so it sits in the gap above the block instead of over its text. */
-@media (hover: none) { .block-comment-button { opacity: 1; min-width: 36px; height: 36px; top: -20px; right: -10px; } }
+@media (hover: none) { .block-comment-button { opacity: 1; min-width: 36px; height: 36px; top: -26px; right: -14px; } }
 @media (prefers-reduced-motion: reduce) { .block-comment-button { transition: none; } }
 .block-comment-dialog { max-height: 90dvh; overflow-y: auto; }
 .block-comment-list { max-height: 40dvh; overflow-y: auto; padding-right: 8px; }
