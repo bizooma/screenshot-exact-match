@@ -1,4 +1,8 @@
 # PresenterHQ roadmap
+## Exact public table privileges
+- [x] Apply one migration resetting all 25 public tables to the requested grants.
+- [x] Verify real-user column restrictions and allowed writes with 29 new tests; correct all eight live-test cleanup routines.
+- [x] Full regression suite: 235/235 tests passed across 21 files; organization count was 1 before and 1 after cleanup.
 ## Workspace media app wiring
 - [x] Wire registration, Studio uploads and draft-only signing to workspace media access.
 - [x] Add Media page library selection/filtering and verify editor and no-library behavior.

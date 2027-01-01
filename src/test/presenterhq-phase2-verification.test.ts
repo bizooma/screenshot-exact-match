@@ -1,3 +1,4 @@
+import { cleanupDatabaseFixtures } from "./database-cleanup";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
@@ -33,7 +34,7 @@ describe.skipIf(!url || !key || !adminKey)("Phase 2 media, revocation and public
     doc = { title: "Verify", subtitle: "", description: "", branding: {}, chapters: [c] };
     const s = await owner.rpc("save_presentation_draft", { target: pid, expected_version: 0, document: json(doc) }); if (s.data == null) throw new Error(`save ${s.error?.message}`); version = s.data;
   }, 90000);
-  afterAll(async () => { if (!admin) return; for (const o of orgs) await admin.from("organizations").delete().eq("id", o); await admin.storage.from(BUCKET).remove([path]); for (const u of users) await admin.auth.admin.deleteUser(u); }, 30000);
+  afterAll(async () => { await cleanupDatabaseFixtures(admin, orgs, users, [path]); }, 30000);
 
   it("blocks anonymous and other-organization reads, guessed paths and listing", async () => {
     expect((await anon.storage.from(BUCKET).download(path)).error).not.toBeNull();
@@ -67,7 +68,7 @@ describe.skipIf(!url || !key || !adminKey)("Phase 2 media, revocation and public
     expect(text).not.toContain(ownerId);
     expect((await anon.rpc("read_presentation_asset_paths", { target: pid, assets: [assetId] })).data).toEqual([{ id: assetId, path }]);
     expect((await anon.rpc("read_presentation_draft", { target: pid })).error).not.toBeNull();
-    for (const t of ["presentations", "presentation_chapters", "presentation_revisions", "media_assets", "organizations", "workspaces", "profiles", "user_roles"] as const) expect((await anon.from(t).select("*").limit(5)).data ?? []).toEqual([]);
+    for (const t of ["presentations", "presentation_chapters", "presentation_revisions", "media_assets", "organizations", "workspaces", "profiles", "user_roles"] as const) expect((await anon.from(t).select("*").limit(5)).error?.code).toBe("42501");
     expect((await anon.storage.from(BUCKET).download(path)).error).not.toBeNull();
   }, 30000);
 });

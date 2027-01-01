@@ -1,3 +1,4 @@
+import { cleanupDatabaseFixtures } from "./database-cleanup";
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
@@ -28,7 +29,7 @@ describe.skipIf(!url || !key || !secret)('filename matching and batch assignment
       }
     }
   }, 60000);
-  afterAll(async () => { for (const o of orgs) await admin.from('organizations').delete().eq('id', o); for (const u of users) await admin.auth.admin.deleteUser(u); }, 30000);
+  afterAll(async () => { await cleanupDatabaseFixtures(admin, orgs, users); }, 30000);
   it('finds the exact filename for the owning creator', async () => {
     const r = await a.rpc('match_production_media', { org: orgA, file_names: ['DEMO-ch01-narration.mp3'] });
     expect(r.error).toBeNull(); expect(r.data).toMatchObject([{ presentationId: pid, mediaKey: 'ch01-audio', locations: [{ chapterNumber: 1, chapterTitle: 'Opening', currentAssetId: null }] }]);

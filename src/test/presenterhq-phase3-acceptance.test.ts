@@ -1,3 +1,4 @@
+import { cleanupDatabaseFixtures } from "./database-cleanup";
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
@@ -75,7 +76,7 @@ describe.skipIf(!url || !key || !secret)('Phase 3 live multi-user acceptance', (
     const membership = await admin.from('presentation_memberships').insert({ organization_id: org, presentation_id: pid, user_id: viewerId, invited_email: viewerEmail, token_hash: crypto.randomUUID(), expires_at: new Date(Date.now() + 86400000).toISOString(), accepted_at: new Date().toISOString() });
     if (membership.error) throw new Error(membership.error.message);
   }, 90000);
-  afterAll(async () => { if (!admin) return; if (org) await admin.from('organizations').delete().eq('id', org); if (paths.length) await admin.storage.from('presenterhq-media').remove(paths); for (const user of users) await admin.auth.admin.deleteUser(user); }, 30000);
+  afterAll(async () => { await cleanupDatabaseFixtures(admin, org ? [org] : [], users, paths); }, 30000);
   const decision = (choice: string) => ({ target: pid, revision: rid, block: initiativeId, initiative: 'initiative-1', choice });
   it('persists viewer preference and subsequent change without editing the revision', async () => {
     expect((await viewer.rpc('submit_initiative_decision', decision('prioritize'))).error).toBeNull();

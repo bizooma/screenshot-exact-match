@@ -162,6 +162,13 @@
       "when": 1798825679798,
       "tag": "0022_workspace_editor_media_access",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798827484482,
+      "tag": "0023_reset_public_table_privileges",
+      "breakpoints": true
     }
   ]
 }

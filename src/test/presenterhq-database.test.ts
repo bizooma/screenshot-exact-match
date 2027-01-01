@@ -1,3 +1,4 @@
+import { cleanupDatabaseFixtures } from "./database-cleanup";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -118,9 +119,7 @@ describe.skipIf(!available)("PresenterHQ database authorization", () => {
     presentationB = pb.data.id;
   }, 60000);
   afterAll(async () => {
-    if (!admin) return;
-    for (const org of orgs) await admin.from("organizations").delete().eq("id", org);
-    for (const user of users) await admin.auth.admin.deleteUser(user);
+    await cleanupDatabaseFixtures(admin, orgs, users, orgs.map(org => `${org}/security-test.pdf`));
   }, 30000);
   it("creates owner-only profiles automatically", async () => {
     const own = await a.from("profiles").select("full_name").eq("id", userA);
@@ -141,7 +140,8 @@ describe.skipIf(!available)("PresenterHQ database authorization", () => {
     expect((await a.from("presentations").select("id").eq("id", presentationB)).data).toEqual([]);
     expect((await b.from("presentations").select("id").eq("id", presentationA)).data).toEqual([]);
     const publicRead = await anon.from("presentations").select("id").eq("id", presentationA);
-    expect(publicRead.data ?? []).toEqual([]);
+    expect(publicRead.error?.code).toBe("42501");
+    expect(publicRead.error?.message).toContain("permission denied");
   });
   it("blocks cross-tenant inserts and composite parent forgery", async () => {
     const orgA = orgs[0],

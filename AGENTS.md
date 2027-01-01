@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## PresenterHQ architecture
+- Platform default privileges grant anon and authenticated ALL on new tables. Every migration that creates a table must first REVOKE ALL ON TABLE ... FROM PUBLIC, anon, authenticated and then grant only what is needed.
 - Public marketing lives in SSR content routes; signed-in application pages use the client-only `_authenticated` layout because sessions are browser-owned.
 - Query loaders call authenticated server functions for tenant data; database RLS and composite foreign keys are the authorization and tenant-integrity boundary.
 - Roles live separately from profiles and are assigned only by constrained database invitation/bootstrap functions, preventing profile-based privilege escalation.

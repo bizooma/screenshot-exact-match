@@ -1,3 +1,4 @@
+import { cleanupDatabaseFixtures } from "./database-cleanup";
 import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -43,16 +44,13 @@ describe.skipIf(!url || !key || !adminKey)("invited workspace editor media", () 
       if (!asset) throw new Error("Missing asset");
       if (label === "library") libraryAsset = asset.id; else if (label === "unused") unusedLibraryAsset = asset.id; else otherWorkspaceAsset = asset.id;
     }
-    const p = checked(await owner.from("presentations").insert({ organization_id: org, workspace_id: workspace, owner_id: ownerId, title: "Fictional referenced media draft", cover_asset_id: libraryAsset }).select("id").single());
+    const p = checked(await owner.from("presentations").insert({ organization_id: org, workspace_id: workspace, owner_id: ownerId, title: "Fictional referenced media draft" }).select("id").single());
     if (!p) throw new Error("Missing presentation"); presentation = p.id;
+    const draft = checked(await owner.rpc("read_presentation_draft", { target: presentation })) as { version: number; document: Record<string, unknown> };
+    checked(await owner.rpc("save_presentation_draft", { target: presentation, expected_version: draft.version, document: { ...draft.document, coverAssetId: libraryAsset } }));
   }, 60000);
   afterAll(async () => {
-    if (!admin) return;
-    const errors: string[] = [];
-    for (const id of organizations) { const r = await admin.from("organizations").delete().eq("id", id); if (r.error) errors.push(r.error.message); }
-    if (objects.length) { const r = await admin.storage.from("presenterhq-media").remove(objects); if (r.error) errors.push(r.error.message); }
-    for (const id of users) { const r = await admin.auth.admin.deleteUser(id); if (r.error) errors.push(r.error.message); }
-    expect(errors).toEqual([]);
+    await cleanupDatabaseFixtures(admin, organizations, users, objects);
   }, 30000);
   it("receives organization viewer and workspace editor roles through an invitation", async () => {
     expect(checked(await editor.from("user_roles").select("role").eq("organization_id", org).eq("user_id", editorId).single())).toEqual({ role: "viewer" });
